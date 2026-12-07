@@ -1,0 +1,24 @@
+name: Propor ou corrigir um negócio
+description: Sugira um negócio do concelho ou corrija uma ficha que já existe.
+title: "Negócio: "
+labels: ["conteúdo", "negócio"]
+body:
+  - type: markdown
+    attributes:
+      value: Esta página é pública. Se é o dono do negócio e quer deixar um contacto, use antes o formulário do site.
+  - type: input
+    id: nome
+    attributes: { label: Nome do negócio }
+    validations: { required: true }
+  - type: input
+    id: morada
+    attributes: { label: Morada }
+    validations: { required: true }
+  - type: input
+    id: fonte
+    attributes: { label: Fonte, description: Site, página oficial ou outro sítio onde os dados se possam confirmar. }
+    validations: { required: true }
+  - type: textarea
+    id: dados
+    attributes: { label: O que acrescentar ou corrigir, description: "Categoria, horário, telefone público, site." }
+    validations: { required: true }

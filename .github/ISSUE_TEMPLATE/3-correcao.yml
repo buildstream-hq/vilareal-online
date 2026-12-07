@@ -1,0 +1,16 @@
+name: Viu algo errado?
+description: Aponte um erro numa página do vilareal.online.
+title: "Correção: "
+labels: ["conteúdo", "correção"]
+body:
+  - type: input
+    id: pagina
+    attributes: { label: Página, placeholder: "https://vilareal.online/..." }
+    validations: { required: true }
+  - type: textarea
+    id: erro
+    attributes: { label: O que está errado e qual é a informação certa }
+    validations: { required: true }
+  - type: input
+    id: fonte
+    attributes: { label: Fonte da informação certa }

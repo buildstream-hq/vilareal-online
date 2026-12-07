@@ -1,0 +1,22 @@
+// Configuração de exemplo. Copie para wrangler.jsonc e ponha os seus valores.
+{
+  "name": "o-meu-guia",
+  "main": "src/seo.js",
+  "compatibility_date": "2026-11-01",
+  "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
+  "triggers": { "crons": ["5 7 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "o-meu-guia", "database_id": "PONHA-AQUI-O-ID-DA-SUA-BASE" }
+  ],
+  "ratelimits": [
+    { "name": "RL_LOGIN", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "RL_FORM", "namespace_id": "1002", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "vars": {
+    // Chave pública do Cloudflare Turnstile
+    "TURNSTILE_SITEKEY": "A-SUA-CHAVE-PUBLICA",
+    // Token do Cloudflare Web Analytics (opcional)
+    "WA_TOKEN": ""
+  },
+  "observability": { "enabled": true }
+}

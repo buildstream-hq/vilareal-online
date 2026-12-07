@@ -1,0 +1,30 @@
+name: Propor um evento
+description: Sugira um evento no concelho de Vila Real. Só é publicado depois de verificado na fonte.
+title: "Evento: "
+labels: ["conteúdo", "evento"]
+body:
+  - type: markdown
+    attributes:
+      value: Esta página é pública. Não escreva contactos de particulares.
+  - type: input
+    id: titulo
+    attributes: { label: Nome do evento }
+    validations: { required: true }
+  - type: input
+    id: quando
+    attributes: { label: Data e hora, placeholder: "13 de dezembro de 2026, 21h30" }
+    validations: { required: true }
+  - type: input
+    id: local
+    attributes: { label: Local }
+    validations: { required: true }
+  - type: input
+    id: fonte
+    attributes: { label: Fonte, description: Ligação para a página oficial ou para a publicação do organizador. }
+    validations: { required: true }
+  - type: input
+    id: preco
+    attributes: { label: Preço ou entrada livre }
+  - type: textarea
+    id: mais
+    attributes: { label: Mais informação }

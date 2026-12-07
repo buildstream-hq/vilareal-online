@@ -1,0 +1,328 @@
+// Newsletter: arquivo das edições, formulários, confirmação, boas-vindas e lembretes.
+import { dataComAno, dbPrimeira, dbTodas, escHtml } from "./base.js";
+import { sendConfirm } from "./formularios.js";
+import { icone } from "./icones.js";
+import { caixaNewsletter, pagina } from "./layout.js";
+
+async function paginaNewsletter(env, o = "") {
+  if (o) {
+    let s = await dbPrimeira(env, "SELECT * FROM edicoes WHERE data=?1 AND publicado=1", o);
+    if (!s) return null;
+    let r = `<div class="back"><a href="/newsletter">${icone("chevron-left", 20)}<span>Newsletter</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p></section>
+<section class="sec"><iframe title="${escHtml(s.titulo)}" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:12px;background:#fff"></iframe></section>${caixaNewsletter(void 0, "edicao")}`;
+    return pagina({
+      title: s.titulo,
+      path: `/newsletter/${s.data}`,
+      body: r,
+    });
+  }
+  let a = await dbTodas(
+      env,
+      "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30",
+    ),
+    t = `<section class="sec t"><h1 class="h1">O fim de semana em Vila Real, todas as quintas no seu email</h1><p class="lead">Uma só mensagem por semana, à quinta-feira. Grátis.</p></section>\n<section class="sec"><h2 class="h2">O que recebe</h2><ul class="mt10" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px">${[
+      ["calendar-days", "A agenda do fim de semana"],
+      ["triangle-alert", "Os avisos úteis: cortes de água e de estrada"],
+      ["store", "Aberturas e novidades dos negócios locais"],
+    ]
+      .map(
+        ([s, r]) =>
+          `<li style="display:flex;gap:12px;align-items:center"><span class="ibox v">${icone(s, 22)}</span><span>${r}</span></li>`,
+      )
+      .join(
+        "",
+      )}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/subscrever" data-sub>\n<div class="f"><label for="nl-email">O seu email</label><input class="inp" id="nl-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div>\n<div class="f"><label for="nl-perfil">Quem é? (opcional)</label><select class="inp" id="nl-perfil" name="perfil"><option value="">Escolha</option><option value="residente">Vivo em Vila Real</option><option value="estudante">Sou estudante</option><option value="negocio">Tenho um negócio</option><option value="visitante">Visito Vila Real</option></select></div>\n<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">\n<label class="check"><input type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="hint">Pode sair quando quiser, com um clique. Não partilhamos o seu email com ninguém.</p></form></section>\n<section class="sec"><h2 class="h2">Edições anteriores</h2><div class="mt6">${a.length ? a.map((s) => `<a class="list-row" href="/newsletter/${escHtml(s.data)}"><span class="grow"><span class="b17">${escHtml(s.titulo)}</span><span class="s15 sub">${escHtml(dataComAno(s.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("") : '<p class="empty mt10">A primeira edição sai na quinta-feira, 26 de novembro de 2026.</p>'}</div></section>`;
+  return pagina({
+    title: "Newsletter",
+    desc: "O fim de semana em Vila Real, todas as quintas no seu email. Grátis.",
+    path: "/newsletter",
+    body: t,
+  });
+}
+
+function paginaObrigado(k2) {
+  let e = encodeURIComponent(
+    "Vila Real num só sítio: agenda, guia útil e negócios locais, grátis no email. https://vilareal.online/?utm_source=whatsapp",
+  );
+  return pagina({
+    title: "Obrigado",
+    path: "/obrigado",
+    noindex: true,
+    body: `<section class="sec t stack" style="gap:14px"><div class="folha" aria-hidden="true" style="border:1px solid var(--linha)"><div class="d">quinta-feira</div><div class="n">✓</div><div class="m">no seu email</div></div>\n<h1 class="h1">Falta só um passo</h1><p>Enviámos-lhe um email${k2 ? "" : " (pode demorar algumas horas a chegar)"}. Abra-o e carregue em «Confirmar subscrição»: só depois disso começa a receber o Vila Real Online às quintas-feiras.</p><p class="s15 sub">Se não o encontrar, veja a pasta de promoções ou de spam. Se já tinha confirmado antes, não precisa de fazer nada.</p>\n<p>Conhece alguém em Vila Real que ia gostar?</p><a class="btn" href="https://wa.me/?text=${e}" rel="noopener" target="_blank">${icone("message-circle", 20)}Partilhar no WhatsApp</a><a class="btn o" href="/">Voltar ao início</a></section>`,
+  });
+}
+
+function nlForm(t, id, src, top) {
+  return (
+    '<form class="form-card stack" style="gap:12px;margin:' +
+    (top ? "0" : "16px 0") +
+    '" method="post" action="/subscrever' +
+    (src ? "?f=" + encodeURIComponent(src) : "") +
+    '" data-sub><p style="font-weight:700;font-size:18px;line-height:1.35;margin:0">' +
+    escHtml(t) +
+    '</p><div class="f"><label for="' +
+    id +
+    '-email">O seu email</label><input class="inp" id="' +
+    id +
+    '-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="check" for="' +
+    id +
+    '-ok"><input id="' +
+    id +
+    '-ok" type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="s15" style="margin:0"><a href="/newsletter/ultima">Veja a última edição</a></p></form>'
+  );
+}
+
+function origem(a, e) {
+  var cl = function (x) {
+    return String(x || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]/g, "")
+      .slice(0, 60);
+  };
+  var s = cl(a.get("orig_s")),
+    c = cl(a.get("orig_c"));
+  if (s) return c ? s + "/" + c : s;
+  var sp = new URL(e.url).searchParams;
+  return (sp.get("f") || sp.get("utm_source") || e.headers.get("referer") || "").slice(0, 200) || null;
+}
+
+function canalDe(u, r) {
+  u = String(u || "").toLowerCase();
+  r = String(r || "").toLowerCase();
+  var U = {
+    whatsapp: "whatsapp",
+    wa: "whatsapp",
+    reenvio: "reenvio",
+    newsletter: "newsletter",
+    boasvindas: "newsletter",
+    email: "newsletter",
+    fb_grupo: "fb_grupo",
+    fbgrupo: "fb_grupo",
+    facebook: "facebook",
+    fb: "facebook",
+    instagram: "instagram",
+    ig: "instagram",
+    googleads: "googleads",
+    gads: "googleads",
+    google: "google",
+    x: "x",
+    twitter: "x",
+    natal: "natal",
+  };
+  if (u) {
+    var b = u.split(/[\/_-]/)[0];
+    return U[u] || U[b] || u.slice(0, 30);
+  }
+  if (r) {
+    if (/(^|\.)google\./.test(r)) return "google";
+    if (/(^|\.)bing\.com$/.test(r)) return "bing";
+    if (/duckduckgo|ecosia|yahoo|brave|qwant/.test(r)) return "outra_pesquisa";
+    if (/(^|\.)facebook\.com$|^fb\.me$/.test(r)) return "facebook";
+    if (/(^|\.)instagram\.com$/.test(r)) return "instagram";
+    if (r === "t.co" || /(^|\.)(x|twitter)\.com$/.test(r)) return "x";
+    if (/whatsapp/.test(r)) return "whatsapp";
+    if (/chatgpt|openai|perplexity|claude\.ai|gemini|copilot/.test(r)) return "ia";
+    if (/mail|outlook|proton/.test(r)) return "email";
+    return "site:" + r.slice(0, 60);
+  }
+  return "direto";
+}
+
+function origem2(a, e) {
+  var cl = function (x, n) {
+    return String(x || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9_.\/:-]/g, "")
+      .slice(0, n || 60);
+  };
+  var sp = new URL(e.url).searchParams,
+    us = cl(a.get("orig_s")),
+    uc = cl(a.get("orig_c")),
+    rf = cl(a.get("orig_r"), 80),
+    en = cl(a.get("orig_l"), 120),
+    pg = cl(a.get("orig_p"), 120),
+    fm = cl(sp.get("f"));
+  if (!pg) {
+    try {
+      pg = cl(new URL(e.headers.get("referer") || "").pathname, 120);
+    } catch (x) {}
+  }
+  return {
+    canal: canalDe(us, rf),
+    ref: rf || null,
+    utm: us ? (uc ? us + "/" + uc : us) : null,
+    entrada: en || null,
+    pagina: pg || null,
+    formulario: fm || null,
+  };
+}
+
+function ctaTipo(a) {
+  var t = (a.titulo || "") + " " + (a.descricao || "");
+  if (a.programa === "bila-natal-2026" || /bila natal|natal|pres[eé]pio|passagem de ano/i.test(t))
+    return ["natal", "Receba o programa do Bila Natal e as mudanças, no seu email"];
+  if (
+    a.bilhetes ||
+    /^(m[uú]sica|teatro e cinema)$/i.test(a.categoria || "") ||
+    /concerto|espet[aá]culo/i.test(t)
+  )
+    if (!/gr[aá]t|livre/i.test(a.preco || ""))
+      return ["concertos", "Receba os grandes concertos e quando abrem os bilhetes"];
+  return ["agenda", "A agenda do fim de semana, todas as quintas no seu email"];
+}
+
+function mailHtml(titulo, corpo) {
+  return (
+    '<div style="background:#faf6f0;padding:24px;font-family:Arial,sans-serif;color:#2b2a29"><div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden"><div style="background:#6d1f2c;color:#faf6f0;padding:16px 20px;font-family:Georgia,serif;font-size:20px;font-weight:bold"><img src="https://vilareal.online/assets/icon-180.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0">Vila Real Online</div><div style="padding:24px 20px;font-size:16px;line-height:1.5;color:#2b2a29"><h1 style="font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 14px;color:#2b2a29">' +
+    titulo +
+    "</h1>" +
+    corpo +
+    '</div></div><p style="max-width:520px;margin:12px auto 0;font-size:13px;color:#5e5a55;text-align:center">Vila Real Online · <a href="https://vilareal.online" style="color:#5e5a55">vilareal.online</a></p></div>'
+  );
+}
+
+var BV_URL = "https://vilareal.online/newsletter?utm_source=boasvindas";
+
+var RV_URL = "https://vilareal.online/newsletter?utm_source=reenvio";
+
+var BV_SUBJ = "Boas-vindas ao Vila Real Online";
+
+function boasVindas() {
+  var p = '<p style="margin:0 0 14px;font-size:17px">';
+  var html = mailHtml(
+    "Obrigado por confirmar!",
+    p +
+      "A sua subscrição do Vila Real Online está ativa.</p>" +
+      p +
+      '<strong>O que vai receber:</strong> todas as quintas-feiras de manhã, a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.</p><p style="margin:22px 0"><a href="' +
+      BV_URL +
+      '" style="background:#6d1f2c;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>' +
+      p +
+      '<strong>Conhece alguém que vai gostar?</strong> Reencaminhe-lhe este email ou envie-lhe esta ligação: <a href="' +
+      RV_URL +
+      '" style="color:#6d1f2c">vilareal.online/newsletter</a></p><p style="margin:0;font-size:14px;color:#5e5a55">Para sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.</p>',
+  );
+  var text =
+    "Obrigado por confirmar!\n\nA sua subscrição do Vila Real Online está ativa.\n\nO que vai receber: todas as quintas-feiras de manhã, a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.\n\nLer a última edição: " +
+    BV_URL +
+    "\n\nConhece alguém que vai gostar? Reencaminhe-lhe este email ou envie-lhe esta ligação: " +
+    RV_URL +
+    "\n\nPara sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.\n\nVila Real Online · vilareal.online";
+  return [html, text];
+}
+
+async function enviaEmail(env, to, subj, html, text, tag, id) {
+  if (!env.RESEND_KEY) {
+    console.log("ensaio-email", tag, "id", id, subj);
+    return true;
+  }
+  var r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + env.RESEND_KEY,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      from: "Vila Real Online <newsletter@vilareal.online>",
+      to: [to],
+      reply_to: "contacto@vilareal.online",
+      subject: subj,
+      html: html,
+      text: text,
+      tags: [
+        {
+          name: "tipo",
+          value: tag,
+        },
+      ],
+    }),
+  });
+  if (!r.ok) console.error("resend", tag, r.status, (await r.text()).slice(0, 300));
+  return r.ok;
+}
+
+async function posConfirm(env, row) {
+  await contactoResend(env, row);
+  try {
+    var c = await env.DB.prepare(
+      "UPDATE subscribers SET boasvindas_em=datetime('now') WHERE id=?1 AND boasvindas_em IS NULL",
+    )
+      .bind(row.id)
+      .run();
+    if (!(c.meta && c.meta.changes > 0)) return;
+    var m = boasVindas(),
+      ok = false;
+    try {
+      ok = await enviaEmail(env, row.email, BV_SUBJ, m[0], m[1], "boasvindas", row.id);
+    } catch (x) {
+      console.error("boasvindas envio", x && x.message);
+    }
+    if (!ok) await env.DB.prepare("UPDATE subscribers SET boasvindas_em=NULL WHERE id=?1").bind(row.id).run();
+  } catch (x) {
+    console.error("boasvindas", x && x.message);
+  }
+}
+
+async function lembretes(env) {
+  try {
+    var r = await env.DB.prepare(
+        "SELECT id, email, token FROM subscribers WHERE confirmado_em IS NULL AND unsubscribed_at IS NULL AND lembrete_em IS NULL AND token IS NOT NULL AND confirm_enviado_em IS NOT NULL AND confirm_enviado_em<=datetime('now','-48 hours') AND confirm_enviado_em>datetime('now','-14 days') ORDER BY id LIMIT 20",
+      ).all(),
+      n = 0;
+    for (var s of r.results || []) {
+      var c = await env.DB.prepare(
+        "UPDATE subscribers SET lembrete_em=datetime('now') WHERE id=?1 AND lembrete_em IS NULL",
+      )
+        .bind(s.id)
+        .run();
+      if (!(c.meta && c.meta.changes > 0)) continue;
+      var ok = false;
+      try {
+        ok = env.RESEND_KEY
+          ? await sendConfirm(env, s.email, s.token, "Falta um clique para receber o Vila Real Online")
+          : (console.log("ensaio-lembrete id", s.id), true);
+      } catch (x) {
+        console.error("lembrete envio", x && x.message);
+      }
+      if (ok) n++;
+      else await env.DB.prepare("UPDATE subscribers SET lembrete_em=NULL WHERE id=?1").bind(s.id).run();
+    }
+    console.log("lembretes", n);
+    return n;
+  } catch (x) {
+    console.error("lembretes", x && x.message);
+    return -1;
+  }
+}
+
+async function contactoResend(env, row) {
+  if (!env.RESEND_CONTACTS_KEY) return;
+  try {
+    var r = await fetch("https://api.resend.com/contacts", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + env.RESEND_CONTACTS_KEY,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        email: row.email,
+        unsubscribed: false,
+        segments: [
+          {
+            id: "10f09c25-695a-483e-8853-de31178fcf22",
+          },
+        ],
+      }),
+    });
+    if (!r.ok)
+      console.error(
+        "resend-contacto",
+        r.status,
+        (await r.text()).slice(0, 200).replace(/[^\s"<>@]+@[^\s"<>@]+/g, "[email]"),
+      );
+  } catch (x) {
+    console.error("resend-contacto", x && x.message);
+  }
+}
+
+export { ctaTipo, lembretes, nlForm, origem, origem2, paginaNewsletter, paginaObrigado, posConfirm };

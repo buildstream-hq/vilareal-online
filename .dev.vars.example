@@ -1,0 +1,17 @@
+# Segredos para desenvolvimento local. Copie para .dev.vars e preencha.
+# Nunca envie o ficheiro .dev.vars para o GitHub.
+
+# Palavra-passe da área /admin (longa e aleatória)
+ADMIN_PASSWORD=mude-isto
+# Chave que assina as sessões da área /admin (longa e aleatória)
+SESSION_KEY=mude-isto-tambem
+# Chave da API do Resend, para enviar emails
+RESEND_KEY=re_a_sua_chave
+# Endereço que recebe os alertas de erro do site
+ALERT_TO=nome@exemplo.pt
+# Chave secreta do Cloudflare Turnstile
+TURNSTILE_SECRET=a-sua-chave-secreta
+
+# Opcionais
+# RESEND_CONTACTS_KEY=re_chave_para_contactos
+# RESEND_WEBHOOK_SECRET=whsec_o_seu_segredo

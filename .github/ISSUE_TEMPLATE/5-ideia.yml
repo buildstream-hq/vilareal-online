@@ -1,0 +1,12 @@
+name: Ideia
+description: Uma funcionalidade nova ou uma melhoria para o guia.
+title: "Ideia: "
+labels: ["ideia"]
+body:
+  - type: textarea
+    id: ideia
+    attributes: { label: A ideia }
+    validations: { required: true }
+  - type: textarea
+    id: quem
+    attributes: { label: A quem serve e porquê }
