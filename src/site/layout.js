@@ -85,7 +85,7 @@ function rodape() {
     .map(([o, a]) => `<a href="${o}">${a}</a>`)
     .join(
       "",
-    )}</div>\n<div class="legal"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a></div>\n<p>Este site não usa cookies de publicidade.<br>© ${new Date().getFullYear()} Vila Real Online</p></div></footer>`;
+    )}</div>\n<div class="legal"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a></div>\n<a href="https://www.google.com/preferences/favorites?q=vilareal.online" rel="noopener">Adicionar o Vila Real Online aos favoritos do Google</a>\n<p>Este site não usa cookies de publicidade.<br>© ${new Date().getFullYear()} Vila Real Online</p></div></footer>`;
 }
 
 var tagExemplo = (e) => (e ? '<span class="tag ex">Exemplo</span>' : "");
