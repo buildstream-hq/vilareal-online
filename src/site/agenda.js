@@ -69,6 +69,10 @@ async function paginaAgenda(env, url, a = "") {
   (c && ((p += " AND categoria=?3"), m.push(c)), (p += " ORDER BY inicio, hora LIMIT 200"));
   let f = await dbTodas(env, p, ...m);
   f = f.filter(($) => !evLongo($) || diasAbertos($, s, r));
+  let ag = agoraLisboa().min;
+  f = f.filter(
+    ($) => !($.inicio === t && (!$.fim || $.fim === $.inicio) && $.hora && paraMinutos($.hora) + 150 < ag),
+  );
   d && (f = f.filter(($) => /gr[aá]t|livre/i.test($.preco || "")));
   let b = {};
   let LG = f.filter(evLongo);
@@ -485,6 +489,7 @@ function semanaHtml(n) {
     ref = (x) => (x.inicio < hj ? hj : x.inicio);
   var cur = n
     .filter((x) => !evLongo(x))
+    .filter((x) => x.categoria !== "Conferências e formação")
     .filter(
       (x) =>
         !(ref(x) === hj && (!x.fim || x.fim === x.inicio) && x.hora && paraMinutos(x.hora) + 150 < agora),

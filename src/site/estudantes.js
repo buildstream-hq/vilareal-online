@@ -58,7 +58,7 @@ ${a === "quartos" ? "" : '<a class="btn o mt14" href="/estudantes/quartos">Ver t
       a === "quartos"
         ? `<div class="back"><a href="/estudantes">${icone("chevron-left", 20)}<span>Estudantes</span></a></div>${i}${caixaNewsletter("Novos quartos e a agenda académica, no seu email", "quartos")}`
         : `<section class="sec t"><h1 class="h1">Estudantes</h1><p class="lead">Para quem chega à UTAD e para quem já cá está.</p></section>\n<section class="sec"><h2 class="h2">Guia de chegada</h2><div class="mt6">${ESTUDANTES_SECCOES.map(([h, d, p, m]) => `<a class="list-row" href="/estudantes/guia#${h}"><span class="ibox v lg">${icone(d)}</span><span class="grow"><span class="b17">${p}</span><span class="s15 sub">${m}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>
-${i}${caixaNewsletter("Novos quartos e a agenda académica, no seu email", "estudantes")}`;
+${tot < 10 ? i.slice(i.indexOf('<section class="sec"><div class="card"')) : i}${caixaNewsletter("Novos quartos e a agenda académica, no seu email", "estudantes")}`;
   return pagina({
     title: a === "quartos" ? "Quartos para estudantes" : "Estudantes",
     desc: "Guia de chegada à UTAD e quartos para estudantes em Vila Real.",
