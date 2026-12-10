@@ -63,10 +63,13 @@ async function paginaAgenda(env, url, a = "") {
   } else if (a) return null;
   let h = url.searchParams.get("categoria");
   !c && h && (c = porSlug(CATEGORIAS_EVENTOS, h) || null);
+  // Título com a categoria também quando se filtra pela lista (10 dez 2026).
+  c && !a.startsWith("categoria/") && (n = a ? `${n}: ${c}` : `Agenda: ${c} em Vila Real`);
   let d = url.searchParams.get("gratis") === "1",
     p = `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2`,
     m = [s, r];
-  (c && ((p += " AND categoria=?3"), m.push(c)), (p += " ORDER BY inicio, hora LIMIT 200"));
+  // Lê todas as categorias para contar quantos eventos tem cada uma; o filtro da categoria é feito a seguir (10 dez 2026).
+  p += " ORDER BY inicio, hora LIMIT 400";
   let f = await dbTodas(env, p, ...m);
   f = f.filter(($) => !evLongo($) || diasAbertos($, s, r));
   let ag = agoraLisboa().min;
@@ -74,6 +77,9 @@ async function paginaAgenda(env, url, a = "") {
     ($) => !($.inicio === t && (!$.fim || $.fim === $.inicio) && $.hora && paraMinutos($.hora) + 150 < ag),
   );
   d && (f = f.filter(($) => /gr[aá]t|livre/i.test($.preco || "")));
+  let NC = {};
+  for (let $ of f) NC[$.categoria] = (NC[$.categoria] || 0) + 1;
+  c && (f = f.filter(($) => $.categoria === c));
   let b = {};
   let LG = f.filter(evLongo);
   for (let $ of f) {
@@ -101,7 +107,7 @@ async function paginaAgenda(env, url, a = "") {
       },
     )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda">Todas as datas</a>' : ""}</div>
 <form method="get" action="${L}" style="display:flex;align-items:flex-end;gap:8px;margin-top:14px">
-<div class="f grow"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : ""}>${$}</option>`).join("")}</select></div>
+<div class="f grow"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
 <a class="chip" style="height:48px" href="${L}${j({
       cat: c,
       g: !d,
