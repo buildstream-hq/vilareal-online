@@ -42,7 +42,7 @@ function paginaMapa(url) {
     icons[k2] = icone(k2, 20);
   let lista = o === "n" ? "/negocios" : o === "u" ? "/util" : "/agenda" + (cs ? "?categoria=" + cs : ""),
     s = `<div class="mapa-page"><h1 class="sr">Mapa de Vila Real</h1>
-<div class="mapa-filtros" role="group" aria-label="O que mostrar no mapa">${t("e", cn ? "Eventos: " + cn : "Eventos", "#6d1f2c")}${t("n", "Negócios", "#2b2a29")}${t("u", "Útil", "#4f6b3a")}</div>
+<div class="mapa-filtros" role="group" aria-label="O que mostrar no mapa">${t("e", cn ? "Eventos: " + cn : "Eventos", "#0f4c81")}${t("n", "Negócios", "#2b2a29")}${t("u", "Útil", "#4f6b3a")}</div>
 <div id="map" role="region" aria-label="Mapa interativo"></div>
 <span class="tag ex ex-mapa" id="mapa-ex" hidden style="background:#fff;height:28px">Inclui exemplos</span>
 <a class="mapa-lista" href="${lista}">${icone("list", 20)}<span>Lista</span></a>\n<div class="sheet" id="sheet" role="dialog" aria-live="polite" aria-label="Detalhes do local"><span class="grab" aria-hidden="true"></span><div id="sheet-in"></div></div>\n<noscript><p class="sec">O mapa precisa de JavaScript. Veja a <a href="/agenda">agenda</a>, os <a href="/negocios">negócios</a> e o <a href="/util">guia útil</a> em lista.</p></noscript></div>\n<script type="application/json" id="mapa-cfg">${JSON.stringify(
