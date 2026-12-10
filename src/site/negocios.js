@@ -329,7 +329,7 @@ async function paginaNegocio(env, o) {
     },
     h = `
 <div class="back"><a href="${a.categoria ? "/negocios/categoria/" + slugify(a.categoria) : "/negocios"}">${icone("chevron-left", 20)}<span>${escHtml(a.categoria || "Negócios")}</span></a></div>
-<section class="sec" style="padding-top:12px;display:flex;flex-direction:column;gap:6px"><h1 class="h1" style="font-size:30px">${escHtml(a.nome)}</h1><span class="s15 sub">${escHtml([a.categoria, a.freguesia ? "freguesia de " + a.freguesia : ""].filter(Boolean).join(", "))}</span>${
+<section class="sec" style="padding-top:12px;display:flex;flex-direction:column;gap:6px"><h1 class="h1">${escHtml(a.nome)}</h1><span class="s15 sub">${escHtml([a.categoria, a.freguesia ? "freguesia de " + a.freguesia : ""].filter(Boolean).join(", "))}</span>${
       t
         ? etiquetaAberto({
             ...t,
