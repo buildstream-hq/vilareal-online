@@ -194,7 +194,7 @@ var tipoChips = (todos, t, tp, d, r) => {
     top.push(sel);
     more = more.filter((z) => z !== sel);
   }
-  return `<section class="sec" style="padding-top:14px" aria-label="Tipo"><div style="display:flex;flex-wrap:wrap;gap:8px">${[["", tot], ...top].map(ch).join("")}</div>${more.length ? `<details class="mt10"><summary class="more" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Mais tipos (${more.length})</summary><div id="tp-lista"><div class="f mt6" hidden><label class="lbl" for="tp-q">Procurar um tipo</label><input class="inp" id="tp-q" type="search" data-filtro="tp-lista" data-fun="tipo" placeholder="Ex.: banco, cabeleireiro" autocomplete="off" enterkeyhint="search"><p class="s15 sub" aria-live="polite" data-fconta></p></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${more.map(ch).join("")}</div></div></details>` : ""}</section>`;
+  return `<section class="sec" style="padding-top:14px" aria-label="Tipo" id="tp-lista"><div style="display:flex;flex-wrap:wrap;gap:8px">${[["", tot], ...top].map(ch).join("")}</div>${more.length ? `<details class="mt10"><summary class="more" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Mais tipos (${more.length})</summary><div class="f mt6" hidden><label class="lbl" for="tp-q">Procurar um tipo</label><input class="inp" id="tp-q" type="search" data-filtro="tp-lista" data-fun="tipo" placeholder="Ex.: advogado, veterinário" autocomplete="off" enterkeyhint="search"><p class="s15 sub" aria-live="polite" data-fconta></p></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${more.map(ch).join("")}</div></details>` : ""}</section>`;
 };
 
 // Filtros ativos por cima da lista, cada um com × para o tirar (auditoria P09, 10 dez 2026).
