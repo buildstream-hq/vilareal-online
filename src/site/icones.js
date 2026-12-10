@@ -104,6 +104,6 @@ var LOGO_PATH =
 
 var LOGO_MARCA = `<svg class="mark" aria-hidden="true" viewBox="-1 -76 95 79" width="34" height="28"><path d="${LOGO_PATH}" fill="currentColor"/><circle cx="82" cy="-10.5" r="12" fill="#f4c542"/></svg>`;
 
-var LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><rect width="128" height="128" rx="28" fill="#6d1f2c"/><g transform="translate(25.3 94.7) scale(0.835)"><path d="${LOGO_PATH}" fill="#faf6f0"/><circle cx="82" cy="-10.5" r="12" fill="#f4c542"/></g></svg>`;
+var LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><rect width="128" height="128" rx="28" fill="#0f4c81"/><g transform="translate(25.3 94.7) scale(0.835)"><path d="${LOGO_PATH}" fill="#faf6f0"/><circle cx="82" cy="-10.5" r="12" fill="#f4c542"/></g></svg>`;
 
 export { LOGO_MARCA, LOGO_SVG, icone };
