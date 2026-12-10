@@ -1,4 +1,4 @@
-// Formulários públicos: subscrever, adicionar negócio, anunciar quarto, Turnstile e confirmação.
+// Formulários públicos: subscrever, adicionar negócio, Turnstile e confirmação.
 import {
   CATEGORIAS_EVENTOS,
   CATEGORIAS_NEGOCIOS,
@@ -208,44 +208,6 @@ async function adicionarNegocio(e, env) {
   return sucesso(e, "/negocios/adicionar?ok=1");
 }
 
-async function anunciarQuarto(e, env) {
-  let a = await lerFormulario(e);
-  if (!a) return respostaErro(e, "Pedido inválido.");
-  if (campo(a, "website")) return sucesso(e, "/estudantes/quartos/anunciar?ok=1");
-  let g3 = await guard(env, e, a);
-  if (g3) return g3;
-  let t = campo(a, "titulo", 100),
-    s = parseInt(a.get("preco"), 10),
-    r = (campo(a, "contacto_email", 254) || "").toLowerCase();
-  return t
-    ? s >= 50 && s <= 2e3
-      ? emailValido(r)
-        ? a.get("consent") !== "1"
-          ? respostaErro(e, "Tem de confirmar os dados e aceitar a política de privacidade.")
-          : (await env.DB.prepare(
-              "INSERT INTO quartos (titulo, preco, zona, disponivel, despesas, mobilado, wc_privativo, perto_utad, descricao, contacto_nome, contacto_tel, contacto_email, publicado, exemplo) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,0,0)",
-            )
-              .bind(
-                t,
-                s,
-                campo(a, "zona", 120),
-                campo(a, "disponivel", 60),
-                a.get("despesas") ? 1 : 0,
-                a.get("mobilado") ? 1 : 0,
-                a.get("wc_privativo") ? 1 : 0,
-                a.get("perto_utad") ? 1 : 0,
-                campo(a, "descricao", 800),
-                campo(a, "contacto_nome", 80),
-                campo(a, "contacto_tel", 30),
-                r,
-              )
-              .run(),
-            sucesso(e, "/estudantes/quartos/anunciar?ok=1"))
-        : respostaErro(e, "Indique um email válido.")
-      : respostaErro(e, "Indique o preço por mês, em euros.")
-    : respostaErro(e, "Indique um título.");
-}
-
 async function eMetrica(e, o, cx) {
   let f = await lerFormulario(e);
   if (f) {
@@ -412,7 +374,6 @@ function legado(url) {
 
 export {
   adicionarNegocio,
-  anunciarQuarto,
   confGet,
   confPost,
   cspReport,

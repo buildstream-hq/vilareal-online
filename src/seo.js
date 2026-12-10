@@ -68,16 +68,12 @@ const META = {
     "Mapa de Vila Real com os eventos da agenda, farmácias, hospital, Loja do Cidadão e negócios locais.",
   ],
   "/estudantes": [
-    "Estudantes em Vila Real e na UTAD: guia, quartos e agenda",
-    "Para quem estuda na UTAD: guia de chegada a Vila Real, quartos para estudantes, transportes, saúde e papelada.",
+    "Estudantes em Vila Real e na UTAD: guia de chegada",
+    "Para quem estuda na UTAD: guia de chegada a Vila Real, com alojamento, transportes, saúde e papelada.",
   ],
   "/estudantes/guia": [
     "Guia de chegada à UTAD e a Vila Real",
     "O essencial para as primeiras semanas em Vila Real: alojamento, transportes, saúde, Finanças e documentos para estudantes da UTAD.",
-  ],
-  "/estudantes/quartos": [
-    "Quartos para estudantes em Vila Real, perto da UTAD",
-    "Quartos para estudantes em Vila Real revistos antes de publicar, com preço, zona e despesas. Senhorios anunciam grátis.",
   ],
   "/natal": [
     "Bila Natal 2026 em Vila Real: o programa completo, dia a dia",
@@ -291,7 +287,7 @@ Idioma: português de Portugal
 - [Negócios](${SITE}/negocios): diretório de mais de 2000 negócios do concelho, com morada, horário, contactos e filtro por freguesia
   - [Saúde e bem-estar](${SITE}/negocios/categoria/saude-e-bem-estar): hospitais privados, clínicas, dentistas, análises, fisioterapia, óticas
   - [Restaurantes e cafés](${SITE}/negocios/categoria/restaurantes-e-cafes) · [Lojas e comércio](${SITE}/negocios/categoria/lojas-e-comercio) · [Serviços](${SITE}/negocios/categoria/servicos) · [Automóvel](${SITE}/negocios/categoria/automovel) · [Casa e obras](${SITE}/negocios/categoria/casa-e-obras) · [Beleza](${SITE}/negocios/categoria/beleza) · [Alojamento](${SITE}/negocios/categoria/alojamento) · [Cultura e lazer](${SITE}/negocios/categoria/cultura-e-lazer)
-- [Estudantes / UTAD](${SITE}/estudantes) · [Guia de chegada](${SITE}/estudantes/guia) · [Quartos](${SITE}/estudantes/quartos)
+- [Estudantes / UTAD](${SITE}/estudantes) · [Guia de chegada](${SITE}/estudantes/guia)
 - [Mapa](${SITE}/mapa)
 - Pesquisa em todo o site: ${SITE}/pesquisa?q=<termo>
 - [Agenda no calendário (iCalendar, atualiza-se sozinha)](${SITE}/agenda.ics)
@@ -835,7 +831,7 @@ const temCorrigir = (p) =>
   p === "/" ||
   p === "/natal" ||
   (/^\/(agenda|util|negocios|estudantes)(\/|$)/.test(p) &&
-    !/^\/(negocios\/adicionar|estudantes\/quartos\/anunciar)/.test(p) &&
+    !/^\/negocios\/adicionar/.test(p) &&
     !/^\/negocios\/(?!categoria\/)[a-z0-9-]+$/.test(p));
 // Diretório: negócios por confirmar (28 nov 2026). Os não verificados levam a etiqueta «Por confirmar».
 // Guarda-se em memória só o resultado já lido (nunca uma promessa; ver regra 8 do documento do projeto).
@@ -1556,7 +1552,7 @@ const FAQ_ITENS = [
   ],
   [
     "Quanto custa?",
-    "Nada. Ler o site, receber a newsletter, pôr um negócio no diretório e anunciar um quarto para estudantes é grátis.",
+    "Nada. Ler o site, receber a newsletter e pôr um negócio no diretório é grátis.",
   ],
   [
     "Qual é a farmácia de serviço hoje em Vila Real?",
@@ -1584,7 +1580,7 @@ const FAQ_ITENS = [
   ],
   [
     "Há quartos para estudantes?",
-    'Os senhorios podem <a href="/estudantes/quartos/anunciar">anunciar um quarto</a> gratuitamente, e cada anúncio é revisto antes de publicar. Os quartos publicados estão em <a href="/estudantes/quartos">Quartos para estudantes</a>. Nunca pague antes de visitar o quarto.',
+    'Não publicamos anúncios de quartos. O <a href="/estudantes/guia#alojamento">guia de chegada à UTAD</a> explica como procurar casa e onde estão as residências universitárias. Nunca pague antes de visitar o quarto.',
   ],
   [
     "Um assistente de IA pode usar estes dados?",

@@ -138,7 +138,7 @@ var SITE_IDX = [
     "/estudantes",
     "graduation-cap",
     "Estudantes",
-    "Guia de chegada à UTAD e quartos",
+    "Guia de chegada à UTAD",
     "estudante estudantes utad universidade academica",
   ],
   [
@@ -146,14 +146,7 @@ var SITE_IDX = [
     "graduation-cap",
     "Guia de chegada à UTAD",
     "Alojamento, transportes, saúde e papelada",
-    "utad chegada residencia residencias nif morada papelada caloiro",
-  ],
-  [
-    "/estudantes/quartos",
-    "bed",
-    "Quartos para estudantes",
-    "Anúncios revistos antes de publicar",
-    "quarto quartos alojamento arrendar arrendamento casa residencia senhorio renda",
+    "utad chegada residencia residencias nif morada papelada caloiro quarto quartos alojamento arrendar arrendamento casa senhorio renda",
   ],
   [
     "/negocios",
@@ -405,6 +398,6 @@ async function pesquisa(e, url, cx) {
 }
 
 var ESTALT =
-  '<div class="card mt14" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="b17">Enquanto não há quartos aqui</span><p class="s15">A UTAD tem residências universitárias de caráter social para estudantes deslocados, geridas pelos Serviços de Ação Social (SASUTAD). As candidaturas, os prazos e os preços estão no site dos SASUTAD.</p><div class="btns"><a class="btn sm o" href="https://www.sas.utad.pt" rel="noopener" target="_blank">Site dos SASUTAD</a></div><p class="s14 sub">Fonte: <a href="https://comunicacao.sas.utad.pt/Media/Default/Alojamento/2026_27/Despacho_RT_18_2026_Reg_RU.pdf" rel="noopener" target="_blank">Regulamento das Residências Universitárias da UTAD (despacho RT 18/2026)</a>. Verificado a 30 de novembro de 2026.</p></div>';
+  '<div class="card mt14" style="padding:16px;display:flex;flex-direction:column;gap:8px"><span class="b17">Residências da UTAD</span><p class="s15">A UTAD tem residências universitárias de caráter social para estudantes deslocados, geridas pelos Serviços de Ação Social (SASUTAD). As candidaturas, os prazos e os preços estão no site dos SASUTAD.</p><div class="btns"><a class="btn sm o" href="https://www.sas.utad.pt" rel="noopener" target="_blank">Site dos SASUTAD</a></div><p class="s14 sub">Fonte: <a href="https://comunicacao.sas.utad.pt/Media/Default/Alojamento/2026_27/Despacho_RT_18_2026_Reg_RU.pdf" rel="noopener" target="_blank">Regulamento das Residências Universitárias da UTAD (despacho RT 18/2026)</a>. Verificado a 30 de novembro de 2026.</p></div>';
 
 export { ESTALT, pesquisa, temToken };
