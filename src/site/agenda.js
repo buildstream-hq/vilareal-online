@@ -123,7 +123,7 @@ ${
 }
 ${tambemADecorrer(LG)}
 <section class="sec"><p class="s15">${icone("calendar-plus", 20)} <a href="webcal://vilareal.online/agenda.ics">Subscrever a agenda no seu calendário</a> <span class="sub">(atualiza-se sozinha)</span></p></section>\n<section class="sec"><p class="s15 sub">Falta aqui um evento? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Evento para a agenda")}">Envie-nos por email.</a></p></section>
-${caixaNewsletter("A agenda do fim de semana, todas as quintas no seu email", "agenda")}`;
+${i === "fds" || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter("A agenda do fim de semana, todas as quintas no seu email", "agenda")}`;
   return pagina({
     title: n,
     desc: "Concertos, feiras, desporto, teatro e festas em Vila Real. A agenda da semana num só sítio.",

@@ -10,7 +10,7 @@ import {
   maiuscula,
 } from "./base.js";
 import { icone } from "./icones.js";
-import { caixaNewsletter, pagina } from "./layout.js";
+import { pagina } from "./layout.js";
 import { cartaoNegocio, negTodos } from "./negocios.js";
 import { avisosHome } from "./util.js";
 
@@ -90,6 +90,7 @@ async function previsaoTempo(e) {
 async function paginaInicio(env) {
   let o = dataLisboa(),
     a = new Date(o + "T12:00:00Z"),
+    // A segunda caixa de email (a meio da página) saiu a 10 dez 2026: fica só a do topo.
     // Cartão da data saiu do topo a 10 dez 2026: o título passa a ser o fim de semana.
     // Farmácia, 112 e SNS 24 saíram do topo a 10 dez 2026: estão no Guia útil; o início fica focado na agenda.
     [t, r, n, i] = await Promise.all([
@@ -119,7 +120,7 @@ ${semanaHtml(n, "escolhas")}
 <a class="btn o mt16" href="/agenda">Ver a agenda completa</a></section>
 ${avOk ? avH : ""}<div class="nl-curta" style="margin-top:16px"><span class="grow" style="font-weight:700;line-height:1.35">Natal em Vila Real 2026: Mercado de Natal, Bila Natal e a agenda de dezembro</span><a class="btn" href="/natal">Ver</a></div>
 </div>
-<div class="home-n">${caixaNewsletter(void 0, "inicio")}</div>\n<div class="home-b">\n<section class="sec stack" style="gap:14px"><h2 class="h2">Guia útil</h2><div class="tiles">\n${[
+<div class="home-b">\n<section class="sec stack" style="gap:14px"><h2 class="h2">Guia útil</h2><div class="tiles">\n${[
       ["/util/farmacias", "pill", "Farmácias de serviço"],
       ["/util/saude", "hospital", "Saúde e urgências"],
       ["/util/autocarros", "bus", "Autocarros"],
