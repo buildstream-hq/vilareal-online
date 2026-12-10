@@ -11,6 +11,7 @@ import {
   filtroPublicado,
   fimDeSemana,
   fmtHora,
+  somarDias,
 } from "./base.js";
 import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
@@ -28,11 +29,26 @@ async function paginaNewsletter(env, o = "") {
       body: r,
     });
   }
-  let a = await dbTodas(
-      env,
-      "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30",
-    ),
-    t = `<section class="sec t"><h1 class="h1">O fim de semana em Vila Real, todas as quintas no seu email</h1><p class="lead">Uma só mensagem por semana, à quinta-feira. Grátis.</p></section>\n<section class="sec"><h2 class="h2">O que recebe</h2><ul class="mt10" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px">${[
+  // Auditoria P12 (10 dez 2026): tempo de leitura e eventos confirmados junto ao título, e uma amostra da última edição.
+  let hj = dataLisboa(),
+    [a, ult, cf] = await Promise.all([
+      dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30"),
+      dbPrimeira(env, "SELECT data, titulo, html FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 1"),
+      dbPrimeira(
+        env,
+        `SELECT COUNT(*) AS n FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 AND exemplo=0 AND verificado=1 AND COALESCE(fonte_url,'')<>''`,
+        hj,
+        somarDias(hj, 7),
+      ),
+    ]),
+    pal = ult && ult.html ? String(ult.html).replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length : 0,
+    min = pal ? Math.max(1, Math.round(pal / 200)) : 0,
+    nCf = (cf && cf.n) || 0,
+    prova = [min ? `Leitura de ${min} ${min === 1 ? "minuto" : "minutos"}` : "", nCf >= 5 ? `${nCf} eventos confirmados na fonte esta semana` : ""].filter(Boolean),
+    amostra = ult && ult.html
+      ? `\n<section class="sec"><h2 class="h2">A última edição</h2><p class="s15 sub mt6">${escHtml(dataComAno(ult.data))}: «${escHtml(ult.titulo)}»</p><div class="mt10" style="position:relative;height:460px;overflow:hidden;border:1px solid var(--linha);border-radius:12px;background:#fff" aria-hidden="true"><iframe title="Amostra da última edição" tabindex="-1" loading="lazy" sandbox="" scrolling="no" srcdoc="${escHtml(String(ult.html).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter"))}" style="display:block;width:100%;height:1400px;border:0;pointer-events:none"></iframe><div style="position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(rgba(255,255,255,0),#fff)"></div></div><a class="btn o mt10" href="/newsletter/${escHtml(ult.data)}">Ler a edição completa</a></section>`
+      : "",
+    t = `<section class="sec t"><h1 class="h1">O fim de semana em Vila Real, todas as quintas no seu email</h1><p class="lead">Uma só mensagem por semana, à quinta-feira. Grátis.</p>${prova.length ? `<p class="mt10" style="display:flex;gap:8px;align-items:flex-start;font-weight:600">${icone("check", 20)}<span>${prova.join(" · ")}</span></p>` : ""}</section>\n<section class="sec"><h2 class="h2">O que recebe</h2><ul class="mt10" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px">${[
       ["calendar-days", "A agenda do fim de semana"],
       ["triangle-alert", "Os avisos úteis: cortes de água e de estrada"],
       ["store", "Aberturas e novidades dos negócios locais"],
@@ -43,7 +59,7 @@ async function paginaNewsletter(env, o = "") {
       )
       .join(
         "",
-      )}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/subscrever" data-sub>\n<div class="f"><label for="nl-email">O seu email</label><input class="inp" id="nl-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div>\n<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">\n<label class="check"><input type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="hint">Pode sair quando quiser, com um clique. Não partilhamos o seu email com ninguém.</p></form></section>\n<section class="sec"><h2 class="h2">Edições anteriores</h2><div class="mt6">${a.length ? a.map((s) => `<a class="list-row" href="/newsletter/${escHtml(s.data)}"><span class="grow"><span class="b17">${escHtml(s.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(s.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("") : '<p class="empty mt10">A primeira edição sai na quinta-feira, 26 de novembro de 2026.</p>'}</div></section>`;
+      )}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/subscrever" data-sub>\n<div class="f"><label for="nl-email">O seu email</label><input class="inp" id="nl-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div>\n<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">\n<label class="check"><input type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="hint">Pode sair quando quiser, com um clique. Não partilhamos o seu email com ninguém.</p></form></section>${amostra}\n<section class="sec"><h2 class="h2">Edições anteriores</h2><div class="mt6">${a.length ? a.map((s) => `<a class="list-row" href="/newsletter/${escHtml(s.data)}"><span class="grow"><span class="b17">${escHtml(s.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(s.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("") : '<p class="empty mt10">A primeira edição sai na quinta-feira, 26 de novembro de 2026.</p>'}</div></section>`;
   return pagina({
     title: "Newsletter",
     desc: "O fim de semana em Vila Real, todas as quintas no seu email. Grátis.",
