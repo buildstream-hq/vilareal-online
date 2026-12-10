@@ -38,7 +38,7 @@ function pagina({
     b = r.image || `${SITE}/assets/og.png`;
   return `<!DOCTYPE html><html lang="pt-PT"${turnstileSiteKey ? ` data-ts="${escHtml(turnstileSiteKey)}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escHtml(p)}</title><meta name="description" content="${escHtml(m)}"><link rel="canonical" href="${escHtml(f)}">
-<meta name="theme-color" content="#ffffff">${i ? '<meta name="robots" content="noindex">' : ""}
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">${i ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:site_name" content="Vila Real Online"><meta property="og:locale" content="pt_PT"><meta property="og:type" content="${r.type || "website"}">
 <meta property="og:title" content="${escHtml(r.title || e || "Vila Real Online")}"><meta property="og:description" content="${escHtml(m)}"><meta property="og:url" content="${escHtml(f)}">
 <meta property="og:image" content="${escHtml(b)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -54,7 +54,7 @@ ${c ? "" : `<nav class="tabs" aria-label="Navegação principal"><div class="wra
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "17";
+var VERSAO_ASSETS = "18";
 
 var waToken = "";
 
