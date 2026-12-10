@@ -468,15 +468,16 @@ function cartaoEvento(e, op) {
     '<a class="ev" href="/agenda/' +
     escHtml(e.slug) +
     '">' +
-    (mini ? miniData(ref) : '<span class="' + cl + '">' + escHtml(col) + "</span>") +
+    (mini ? miniData(ref) : '<span class="' + cl + '">' + escHtml(col) + '<span class="sr">, </span></span>') +
     '\n<div class="grow" style="gap:2px">' +
     // Categoria por cima do título (10 dez 2026); não aparece em «Outros» nem nas páginas já filtradas por categoria.
-    (e.categoria && e.categoria !== "Outros" && !(op && op.semCat) ? '<span class="ev-cat">' + escHtml(e.categoria) + "</span>" : "") +
+    (e.categoria && e.categoria !== "Outros" && !(op && op.semCat) ? '<span class="ev-cat">' + escHtml(e.categoria) + '<span class="sr">: </span></span>' : "") +
     '<span class="b17">' +
     escHtml(e.titulo) +
-    "</span>" +
-    (mini || lg ? '<span class="s15 sub">' + escHtml(sub) + "</span>" : "") +
-    (e.local ? '<span class="s15 sub">' + escHtml(e.local) + "</span>" : "") +
+    // Separadores escondidos para leitores de ecrã não lerem os textos colados (10 dez 2026).
+    '<span class="sr">. </span></span>' +
+    (mini || lg ? '<span class="s15 sub">' + escHtml(sub) + '<span class="sr">. </span></span>' : "") +
+    (e.local ? '<span class="s15 sub">' + escHtml(e.local) + '<span class="sr">. </span></span>' : "") +
     '\n<div class="tags mt6">' +
     tagPreco(e.preco) +
     tagExemplo(e.exemplo) +

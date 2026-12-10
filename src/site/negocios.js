@@ -391,11 +391,12 @@ function cartaoNegocio(e) {
     icone(ICONE_CATEGORIA[e.categoria] || "store", 28) +
     '</div>\n<div class="grow"><span class="b17">' +
     escHtml(e.nome) +
-    '</span><span class="s15 sub">' +
+    // Separadores escondidos para leitores de ecrã (10 dez 2026).
+    '<span class="sr">. </span></span><span class="s15 sub">' +
     escHtml([tp, e.freguesia && e.freguesia !== "Vila Real" ? e.freguesia : ""].filter(Boolean).join(" · ")) +
-    "</span>" +
-    (e.morada ? '<span class="s15 sub">' + escHtml(e.morada) + "</span>" : "") +
-    (e.telefone ? '<span class="s15 tel-biz">' + escHtml(e.telefone) + "</span>" : "") +
+    '<span class="sr">. </span></span>' +
+    (e.morada ? '<span class="s15 sub">' + escHtml(e.morada) + '<span class="sr">. </span></span>' : "") +
+    (e.telefone ? '<span class="s15 tel-biz">' + escHtml(e.telefone) + '<span class="sr">. </span></span>' : "") +
     (e.novidade ? '<span class="s15">' + escHtml(e.novidade) + "</span>" : o ? etiquetaAberto(o) : "") +
     '\n<div class="tags mt6">' +
     tagExemplo(e.exemplo) +
