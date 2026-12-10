@@ -43,7 +43,7 @@ async function caixaFarmacia(env, o) {
   return a
     ? `<div class="farm-big"><span class="k" style="font-weight:600">Farmácia de serviço agora</span><h2 class="h2">${escHtml(a.nome)}</h2>${a.morada ? `<span>${escHtml(a.morada)}</span>` : ""}${a.ate ? `<span class="k">De serviço ${escHtml(a.ate)}</span>` : ""}
 <div class="btns">${a.telefone ? `<a class="btn sm" href="tel:${escHtml(a.telefone.replace(/\s/g, ""))}">${icone("phone", 20)}${escHtml(a.telefone)}</a>` : ""}<a class="btn sm" href="${linkDirecoes(a.lat, a.lng, a.nome)}" rel="noopener" target="_blank">${icone("navigation", 20)}Como chegar</a></div>
-${safeUrl(a.fonte_url) ? `<span class="k s14">Fonte: <a style="color:#fff" href="${escHtml(safeUrl(a.fonte_url))}" rel="noopener">${escHtml(hostOf(a.fonte_url))}</a>. Atualizado ${escHtml(dataComAno(a.atualizado_em || a.data))}.</span>` : ""}</div>`
+${safeUrl(a.fonte_url) ? `<span class="k s14">Fonte: <a href="${escHtml(safeUrl(a.fonte_url))}" rel="noopener">${escHtml(hostOf(a.fonte_url))}</a>. Atualizado ${escHtml(dataComAno(a.atualizado_em || a.data))}.</span>` : ""}</div>`
     : `<div class="farm-big"><span class="k" style="font-weight:600">Farmácia de serviço agora</span><h2 class="h2">Ligue 1400</h2><span>A linha das farmácias indica-lhe a farmácia de serviço mais próxima, a qualquer hora. A escala de Vila Real vai aparecer aqui todos os dias.</span><div class="btns"><a class="btn sm" href="tel:1400">${icone("phone", 20)}Ligar 1400</a><a class="btn sm" href="/util/farmacias#lista">${icone("list", 20)}Farmácias</a></div></div>`;
 }
 

@@ -43,7 +43,7 @@ function pagina({
 <meta property="og:title" content="${escHtml(r.title || e || "Vila Real Online")}"><meta property="og:description" content="${escHtml(m)}"><meta property="og:url" content="${escHtml(f)}">
 <meta property="og:image" content="${escHtml(b)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="preload" href="/assets/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/besley-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
 ${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav><form class="top-search" action="/pesquisa" method="get" role="search">${icone("search", 18)}<input type="search" name="q" placeholder="Pesquisar" aria-label="Pesquisar no site" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form><a class="top-nl" href="/newsletter">Newsletter</a>`}
 ${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn m" href="/pesquisa" aria-label="Pesquisar">${icone("search", 22)}</a><a class="menu-btn" href="/menu">${icone("menu", 20)}<span>Menu</span></a></div>`}</div></header>
@@ -54,7 +54,7 @@ ${c ? "" : `<nav class="tabs" aria-label="Navegação principal"><div class="wra
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "19";
+var VERSAO_ASSETS = "20";
 
 var waToken = "";
 
@@ -93,7 +93,7 @@ var tagExemplo = (e) => (e ? '<span class="tag ex">Exemplo</span>' : "");
 var tagPreco = (e) =>
   e
     ? /gr[a\u00e1]t|livre|^0\s*\u20ac?$/i.test(e)
-      ? '<span class="tag">Grátis</span>'
+      ? '<span class="tag g">Grátis</span>'
       : `<span class="tag">${escHtml(e)}</span>`
     : "";
 
