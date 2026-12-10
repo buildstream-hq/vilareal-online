@@ -343,7 +343,7 @@ async function confPost(e, env, cx) {
     ok = false;
   if (t2.length === 48) {
     let r2 = await env.DB.prepare(
-      "UPDATE subscribers SET confirmado_em=datetime('now'), unsubscribed_at=NULL, token=NULL WHERE token=?1 AND (confirm_enviado_em IS NULL OR confirm_enviado_em>=datetime('now','-14 days')) RETURNING id, email",
+      "UPDATE subscribers SET confirmado_em=datetime('now'), unsubscribed_at=NULL, token=NULL WHERE token=?1 AND (confirm_enviado_em IS NULL OR confirm_enviado_em>=datetime('now','-14 days')) RETURNING id, email, perfil",
     )
       .bind(t2)
       .all();

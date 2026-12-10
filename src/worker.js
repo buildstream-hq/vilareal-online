@@ -27,7 +27,7 @@ import {
 } from "./site/layout.js";
 import { dadosMapa, paginaMapa } from "./site/mapa.js";
 import { negTodos, paginaAdicionarNegocio, paginaNegocio, paginaNegocios, pfNeg } from "./site/negocios.js";
-import { paginaNewsletter, paginaObrigado } from "./site/newsletter.js";
+import { paginaNewsletter, paginaObrigado, perfilGet, perfilPost } from "./site/newsletter.js";
 import { pesquisa } from "./site/pesquisa.js";
 import { paginaCookies, paginaMenu, paginaPrivacidade, paginaSobre, paginaTermos } from "./site/textos.js";
 import { paginaUtil } from "./site/util.js";
@@ -115,6 +115,8 @@ var site = {
           ? await subscrever(req, env, cx)
           : t === "/confirmar"
             ? await confPost(req, env, cx)
+            : t === "/perfil"
+              ? await perfilPost(req, env)
             : t === "/negocios/adicionar"
               ? await adicionarNegocio(req, env)
               : t === "/estudantes/quartos/anunciar"
@@ -180,7 +182,9 @@ Sitemap: ${SITE}/sitemap.xml
                       ? (r = await paginaNewsletter(env, t.slice(12)))
                       : t === "/confirmar"
                         ? (r = confGet(a))
-                        : t === "/obrigado"
+                        : t === "/perfil"
+                          ? (r = perfilGet(a))
+                          : t === "/obrigado"
                           ? (r = paginaObrigado(!!env.RESEND_KEY))
                           : t === "/menu"
                             ? (r = paginaMenu())

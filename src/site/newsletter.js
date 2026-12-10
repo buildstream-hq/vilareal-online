@@ -1,5 +1,17 @@
 // Newsletter: arquivo das edições, formulários, confirmação, boas-vindas e lembretes.
-import { dataComAno, dbPrimeira, dbTodas, escHtml } from "./base.js";
+import {
+  SITE,
+  dataComAno,
+  dataLisboa,
+  dataLonga,
+  dbPrimeira,
+  dbTodas,
+  escHtml,
+  evLongo,
+  filtroPublicado,
+  fimDeSemana,
+  fmtHora,
+} from "./base.js";
 import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
 import { caixaNewsletter, pagina } from "./layout.js";
@@ -187,28 +199,176 @@ var RV_URL = "https://vilareal.online/newsletter?utm_source=reenvio";
 
 var BV_SUBJ = "Boas-vindas ao Vila Real Online";
 
-function boasVindas() {
+// Boas-vindas (10 dez 2026): leva as escolhas deste fim de semana e uma pergunta de um clique sobre quem é o leitor.
+var PERFIS = [
+  ["residente", "Vive em Vila Real"],
+  ["estudante", "Estuda cá"],
+  ["negocio", "Tem um negócio"],
+  ["visitante", "Está de visita"],
+];
+
+async function assinaPerfil(env, id) {
+  var k = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.SESSION_KEY || env.ADMIN_PASSWORD || ""),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("perfil:" + id)))]
+    .map((t) => t.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 32);
+}
+
+async function escolhasFds(env) {
+  var [ini, fim] = fimDeSemana(dataLisboa()),
+    l = (
+      await dbTodas(
+        env,
+        `SELECT titulo, slug, inicio, fim, hora, local, destaque FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY destaque DESC, inicio, hora LIMIT 30`,
+        ini,
+        fim,
+      )
+    ).filter((x) => !evLongo(x) && x.slug),
+    ref = (x) => (x.inicio < ini ? ini : x.inicio);
+  return l
+    .slice(0, 3)
+    .sort((a, b) => (ref(a) + (a.hora || "99") < ref(b) + (b.hora || "99") ? -1 : 1))
+    .map((x) => ({
+      titulo: x.titulo,
+      url: SITE + "/agenda/" + x.slug + "?utm_source=boasvindas",
+      quando: dataLonga(ref(x)) + (x.hora ? ", " + fmtHora(x.hora) : "") + (x.local ? " · " + x.local : ""),
+    }));
+}
+
+function boasVindas(ev, perfis) {
   var p = '<p style="margin:0 0 14px;font-size:17px">';
+  var evHtml = ev.length
+    ? p +
+      "<strong>Para não esperar até quinta, as escolhas deste fim de semana:</strong></p>" +
+      ev
+        .map(
+          (x) =>
+            '<p style="margin:0 0 12px;font-size:16px"><a href="' +
+            escHtml(x.url) +
+            '" style="color:#6d1f2c;font-weight:bold">' +
+            escHtml(x.titulo) +
+            '</a><br><span style="color:#5e5a55;font-size:15px">' +
+            escHtml(x.quando) +
+            "</span></p>",
+        )
+        .join("") +
+      '<p style="margin:0 0 22px;font-size:15px"><a href="' +
+      SITE +
+      '/agenda/fim-de-semana?utm_source=boasvindas" style="color:#6d1f2c">Ver a agenda completa do fim de semana</a></p>'
+    : '<p style="margin:22px 0"><a href="' +
+      BV_URL +
+      '" style="background:#6d1f2c;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>';
+  var pfHtml = perfis
+    ? '<div style="margin:0 0 22px;padding:16px;border-radius:10px;background:#f3e6e4">' +
+      '<p style="margin:0 0 12px;font-size:17px"><strong>Uma pergunta, um clique:</strong> qual destas o descreve melhor?</p>' +
+      perfis
+        .map(
+          (x) =>
+            '<a href="' +
+            escHtml(x[2]) +
+            '" style="display:block;margin:0 0 8px;padding:12px 16px;border-radius:10px;background:#ffffff;border:1.5px solid #6d1f2c;color:#6d1f2c;text-decoration:none;font-weight:bold">' +
+            x[1] +
+            "</a>",
+        )
+        .join("") +
+      '<p style="margin:4px 0 0;font-size:14px;color:#5e5a55">Ajuda-nos a escolher o que pôr na newsletter. Não é obrigatório.</p></div>'
+    : "";
   var html = mailHtml(
     "Obrigado por confirmar!",
     p +
-      "A sua subscrição do Vila Real Online está ativa.</p>" +
-      p +
-      '<strong>O que vai receber:</strong> todas as quintas-feiras de manhã, a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.</p><p style="margin:22px 0"><a href="' +
-      BV_URL +
-      '" style="background:#6d1f2c;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>' +
+      "A sua subscrição está ativa. Todas as quintas-feiras de manhã recebe a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.</p>" +
+      evHtml +
+      pfHtml +
       p +
       '<strong>Conhece alguém que vai gostar?</strong> Reencaminhe-lhe este email ou envie-lhe esta ligação: <a href="' +
       RV_URL +
       '" style="color:#6d1f2c">vilareal.online/newsletter</a></p><p style="margin:0;font-size:14px;color:#5e5a55">Para sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.</p>',
   );
   var text =
-    "Obrigado por confirmar!\n\nA sua subscrição do Vila Real Online está ativa.\n\nO que vai receber: todas as quintas-feiras de manhã, a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.\n\nLer a última edição: " +
-    BV_URL +
-    "\n\nConhece alguém que vai gostar? Reencaminhe-lhe este email ou envie-lhe esta ligação: " +
+    "Obrigado por confirmar!\n\nA sua subscrição está ativa. Todas as quintas-feiras de manhã recebe a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.\n\n" +
+    (ev.length
+      ? "Para não esperar até quinta, as escolhas deste fim de semana:\n\n" +
+        ev.map((x) => "- " + x.titulo + "\n  " + x.quando + "\n  " + x.url).join("\n\n") +
+        "\n\n"
+      : "Ler a última edição: " + BV_URL + "\n\n") +
+    (perfis
+      ? "Uma pergunta, um clique: qual destas o descreve melhor?\n" +
+        perfis.map((x) => "- " + x[1] + ": " + x[2]).join("\n") +
+        "\n\n"
+      : "") +
+    "Conhece alguém que vai gostar? Reencaminhe-lhe este email ou envie-lhe esta ligação: " +
     RV_URL +
     "\n\nPara sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.\n\nVila Real Online · vilareal.online";
   return [html, text];
+}
+
+async function mailBoasVindas(env, row) {
+  var ev = [];
+  try {
+    ev = await escolhasFds(env);
+  } catch (x) {
+    console.error("boasvindas escolhas", x && x.message);
+  }
+  var perfis = null;
+  if (!row.perfil) {
+    var sg = await assinaPerfil(env, row.id);
+    perfis = PERFIS.map((x) => [x[0], x[1], SITE + "/perfil?i=" + row.id + "&p=" + x[0] + "&s=" + sg]);
+  }
+  return boasVindas(ev, perfis);
+}
+
+function perfilGet(url) {
+  var i = (url.searchParams.get("i") || "").replace(/\D/g, "").slice(0, 12),
+    pf = url.searchParams.get("p") || "",
+    sg = (url.searchParams.get("s") || "").replace(/[^a-f0-9]/g, "").slice(0, 32),
+    nome = (PERFIS.find((x) => x[0] === pf) || [])[1];
+  return pagina({
+    title: "Obrigado",
+    path: "/perfil",
+    noindex: true,
+    body:
+      i && sg && nome
+        ? `<section class="sec t stack"><h1 class="h1">A registar a sua resposta…</h1><form method="post" action="/perfil" data-autoconfirm><input type="hidden" name="i" value="${i}"><input type="hidden" name="p" value="${pf}"><input type="hidden" name="s" value="${sg}"><p>Se esta página não mudar dentro de alguns segundos, carregue no botão:</p><button class="btn" type="submit">${escHtml(nome)}</button></form></section>`
+        : '<section class="sec t stack"><h1 class="h1">Ligação incompleta</h1><p>Abra a ligação completa que recebeu por email.</p><a class="btn o" href="/">Ir para o início</a></section>',
+  });
+}
+
+async function perfilPost(req, env) {
+  var f = null;
+  try {
+    f = await req.formData();
+  } catch {}
+  var i = String((f && f.get("i")) || "").replace(/\D/g, "").slice(0, 12),
+    pf = String((f && f.get("p")) || ""),
+    sg = String((f && f.get("s")) || ""),
+    nome = (PERFIS.find((x) => x[0] === pf) || [])[1],
+    ok = false;
+  if (i && nome && sg.length === 32 && sg === (await assinaPerfil(env, i))) {
+    var r = await env.DB.prepare(
+      "UPDATE subscribers SET perfil=?2 WHERE id=?1 AND confirmado_em IS NOT NULL AND unsubscribed_at IS NULL",
+    )
+      .bind(+i, pf)
+      .run();
+    ok = !!(r.meta && r.meta.changes > 0);
+  }
+  return new Response(
+    pagina({
+      title: ok ? "Obrigado" : "Ligação inválida",
+      path: "/perfil",
+      noindex: true,
+      body: ok
+        ? `<section class="sec t stack"><h1 class="h1">Obrigado!</h1><p>Fica registado: <strong>${escHtml(nome)}</strong>. Isto ajuda-nos a escolher o que pôr na newsletter.</p><a class="btn" href="/agenda/fim-de-semana">Ver a agenda do fim de semana</a></section>`
+        : '<section class="sec t stack"><h1 class="h1">Esta ligação não é válida</h1><p>Abra a ligação completa que recebeu por email.</p><a class="btn o" href="/">Ir para o início</a></section>',
+    }),
+    { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
 }
 
 async function enviaEmail(env, to, subj, html, text, tag, id) {
@@ -250,7 +410,7 @@ async function posConfirm(env, row) {
       .bind(row.id)
       .run();
     if (!(c.meta && c.meta.changes > 0)) return;
-    var m = boasVindas(),
+    var m = await mailBoasVindas(env, row),
       ok = false;
     try {
       ok = await enviaEmail(env, row.email, BV_SUBJ, m[0], m[1], "boasvindas", row.id);
@@ -325,4 +485,16 @@ async function contactoResend(env, row) {
   }
 }
 
-export { ctaTipo, lembretes, nlForm, origem, origem2, paginaNewsletter, paginaObrigado, posConfirm };
+export {
+  ctaTipo,
+  lembretes,
+  mailBoasVindas,
+  nlForm,
+  origem,
+  origem2,
+  paginaNewsletter,
+  paginaObrigado,
+  perfilGet,
+  perfilPost,
+  posConfirm,
+};
