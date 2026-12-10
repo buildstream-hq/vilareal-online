@@ -483,7 +483,7 @@ async function semanaEv(env, o) {
   );
 }
 
-function semanaHtml(n) {
+function semanaHtml(n, parte) {
   var hj = dataLisboa(),
     agora = agoraLisboa().min,
     ref = (x) => (x.inicio < hj ? hj : x.inicio);
@@ -506,11 +506,14 @@ function semanaHtml(n) {
     esc = cur.filter((x) => x.destaque == 1).slice(0, 3),
     rest = cur.filter((x) => esc.indexOf(x) < 0).slice(0, 5),
     h = "";
-  if (esc.length)
-    h +=
-      '<div class="escolhas mt14"><p class="k-esc">As escolhas da semana</p>' +
+  // parte: "escolhas" devolve só as escolhas da semana; "resto" devolve tudo menos elas (início, 10 dez 2026).
+  var escBloco = esc.length
+    ? '<div class="escolhas mt14"><p class="k-esc">As escolhas da semana</p>' +
       esc.map((x) => cartaoEvento(x)).join("") +
-      "</div>";
+      "</div>"
+    : "";
+  if (parte === "escolhas") return escBloco;
+  if (parte !== "resto") h += escBloco;
   h += rest.length
     ? rest.map((x) => cartaoEvento(x)).join("")
     : esc.length
