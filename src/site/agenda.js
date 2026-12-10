@@ -111,7 +111,7 @@ async function paginaAgenda(env, url, a = "") {
 <a class="chip" style="height:48px" href="${L}${j({
       cat: c,
       g: !d,
-    })}"${d ? ' aria-current="true"' : ""}>Só grátis</a><noscript><button class="chip" type="submit">Filtrar</button></noscript></form></section>\n<section class="sec row-h" style="padding-top:14px"><span style="font-weight:700">${f.length} ${f.length === 1 ? "evento" : "eventos"}</span><a class="more" href="/mapa?ver=eventos" style="gap:8px">${icone("map", 20)}<span>Ver no mapa</span></a></section>
+    })}"${d ? ' aria-current="true"' : ""}>Só grátis</a><noscript><button class="chip" type="submit">Filtrar</button></noscript></form></section>\n<section class="sec row-h" style="padding-top:14px"><span style="font-weight:700">${f.length} ${f.length === 1 ? "evento" : "eventos"}</span><a class="more" href="/mapa?ver=eventos${c ? "&categoria=" + slugify(c) : ""}" style="gap:8px">${icone("map", 20)}<span>Ver no mapa</span></a></section>
 ${
   Object.keys(b).length || LG.length
     ? ((MIDN = 0), (MIDF = 0), Object.entries(b))
