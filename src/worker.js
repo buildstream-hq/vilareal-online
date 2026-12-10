@@ -7,7 +7,6 @@ import { CATEGORIAS_NEGOCIOS, SITE, dbTodas, slugify } from "./site/base.js";
 import { paginaEstudantes } from "./site/estudantes.js";
 import {
   adicionarNegocio,
-  anunciarQuarto,
   confGet,
   confPost,
   cspReport,
@@ -51,7 +50,6 @@ async function sitemap(env) {
       "/mapa",
       "/estudantes",
       "/estudantes/guia",
-      "/estudantes/quartos",
       "/newsletter",
       "/sobre",
       "/perguntas-frequentes",
@@ -110,6 +108,9 @@ var site = {
     }
     try {
       if (t === "/admin" || t.startsWith("/admin/")) return await rotasAdmin(req, env, a);
+      // Quartos retirados a 10 dez 2026: as ligações antigas vão para o alojamento no guia.
+      if (t === "/estudantes/quartos" || t.startsWith("/estudantes/quartos/"))
+        return Response.redirect(a.origin + "/estudantes/guia#alojamento", 301);
       if (req.method === "POST")
         return t === "/subscrever"
           ? await subscrever(req, env, cx)
@@ -119,9 +120,7 @@ var site = {
               ? await perfilPost(req, env)
             : t === "/negocios/adicionar"
               ? await adicionarNegocio(req, env)
-              : t === "/estudantes/quartos/anunciar"
-                ? await anunciarQuarto(req, env)
-                : t === "/e"
+              : t === "/e"
                   ? await eMetrica(req, env, cx)
                   : t === "/csp-report"
                     ? await cspReport(req, env)
