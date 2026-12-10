@@ -382,10 +382,12 @@ function tituloNegFicha(a) {
 function cartaoNegocio(e) {
   var o = estadoAberto(e.horario),
     tp = tipoDe(e) || e.categoria;
+  // Botões «Ligar» e «Como chegar» por baixo do cartão (auditoria P10, 10 dez 2026).
+  // O cartão continua a ser a ligação a.biz; os botões ficam fora dela, dentro de div.biz-w.
   return (
-    '<a class="biz' +
+    '<div class="biz-w' +
     (e.destaque ? " dest" : "") +
-    '" href="/negocios/' +
+    '"><a class="biz" href="/negocios/' +
     escHtml(e.slug) +
     '"><div class="foto" aria-hidden="true">' +
     icone(ICONE_CATEGORIA[e.categoria] || "store", 28) +
@@ -396,11 +398,24 @@ function cartaoNegocio(e) {
     escHtml([tp, e.freguesia && e.freguesia !== "Vila Real" ? e.freguesia : ""].filter(Boolean).join(" · ")) +
     '<span class="sr">. </span></span>' +
     (e.morada ? '<span class="s15 sub">' + escHtml(e.morada) + '<span class="sr">. </span></span>' : "") +
-    (e.telefone ? '<span class="s15 tel-biz">' + escHtml(e.telefone) + '<span class="sr">. </span></span>' : "") +
     (e.novidade ? '<span class="s15">' + escHtml(e.novidade) + "</span>" : o ? etiquetaAberto(o) : "") +
     '\n<div class="tags mt6">' +
     tagExemplo(e.exemplo) +
-    "</div></div></a>"
+    '</div></div></a><div class="biz-ac">' +
+    (e.telefone
+      ? '<a class="chip tel-biz" href="tel:' +
+        escHtml(e.telefone.replace(/\s/g, "")) +
+        '">' +
+        icone("phone", 18) +
+        '<span class="sr">Ligar para </span>' +
+        escHtml(e.telefone) +
+        "</a>"
+      : "") +
+    '<a class="chip" href="' +
+    linkDirecoes(e.lat, e.lng, (e.nome || "") + " " + (e.morada || "")) +
+    '" rel="noopener" target="_blank">' +
+    icone("navigation", 18) +
+    "Como chegar</a></div></div>"
   );
 }
 
