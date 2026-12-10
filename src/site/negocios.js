@@ -160,10 +160,11 @@ var tipoDe = (b) =>
     .split(/[.\u00B7]/)[0]
     .trim();
 
-var maisLink = (url, pg, rest) => {
+// «A mostrar 40 de 354» + «Mostrar mais 40», e a página seguinte abre já no primeiro cartão novo (#mais) em vez de voltar ao topo (auditoria P09, 10 dez 2026).
+var maisLink = (url, pg, rest, total) => {
   let q = new URLSearchParams(url.searchParams);
   q.set("p", String(pg + 1));
-  return `<a class="btn o mt14" href="?${escHtml(q.toString())}" rel="nofollow">Mostrar mais (${rest})</a>`;
+  return `<p class="s15 sub mt14">A mostrar ${pg * 40} de ${total}.</p><a class="btn o mt10" href="?${escHtml(q.toString())}#mais" rel="nofollow">Mostrar mais ${Math.min(40, rest)}</a>`;
 };
 
 var tipoChips = (todos, t, tp, d, r) => {
@@ -251,8 +252,11 @@ ${
         c.length
           ? c
               .slice(0, pg * 40)
-              .map(cartaoNegocio)
-              .join("") + (c.length > pg * 40 ? maisLink(url, pg, c.length - pg * 40) : "")
+              .map((b, k) => {
+                let h = cartaoNegocio(b);
+                return k && k === (pg - 1) * 40 ? h.replace('<div class="biz-w', '<div id="mais" style="scroll-margin-top:84px" class="biz-w') : h;
+              })
+              .join("") + (c.length > pg * 40 ? maisLink(url, pg, c.length - pg * 40, c.length) : "")
           : `<p class="empty">Não encontrámos negócios com estes filtros.${s ? ` <a href="/pesquisa?q=${encodeURIComponent(s)}">Procurar «${escHtml(s)}» em todo o site</a>.` : ""} Conhece um que devia estar aqui? <a href="/negocios/adicionar">Sugira-o</a>.</p>`
       }</div></section>`
     : ""
