@@ -133,9 +133,9 @@ ${avOk ? avH : ""}<div class="nl-curta" style="margin-top:16px"><span class="gro
 </div></section>
 ${i.length ? `<section class="sec stack" style="gap:14px"><h2 class="h2">Novidades nos negócios</h2><div class="stack">${i.map(cartaoNegocio).join("")}</div><a class="btn o" href="/negocios">Ver todos os negócios</a></section>` : ""}
 <section class="sec stack">
-<a class="link-card" href="/estudantes"><span class="ibox v lg">${icone("graduation-cap")}</span><span class="grow"><span class="b17">Estudantes</span><span class="s15 sub">Guia de chegada à UTAD</span></span>${icone("chevron-right", 20, "chev")}</a>
-<a class="link-card" href="/negocios"><span class="ibox v lg">${icone("store")}</span><span class="grow"><span class="b17">Negócios de Vila Real</span><span class="s15 sub">Diretório com morada, telefone e mapa</span></span>${icone("chevron-right", 20, "chev")}</a>
-<a class="link-card" href="/negocios/adicionar"><span class="ibox v lg">${icone("plus")}</span><span class="grow"><span class="b17">Tem um negócio?</span><span class="s15 sub">Adicione-o gratuitamente ao diretório</span></span>${icone("chevron-right", 20, "chev")}</a>
+<a class="link-card" href="/estudantes"><span class="ibox v lg">${icone("graduation-cap")}</span><span class="grow"><span class="b17">Estudantes<span class="sr">. </span></span><span class="s15 sub">Guia de chegada à UTAD</span></span>${icone("chevron-right", 20, "chev")}</a>
+<a class="link-card" href="/negocios"><span class="ibox v lg">${icone("store")}</span><span class="grow"><span class="b17">Negócios de Vila Real<span class="sr">. </span></span><span class="s15 sub">Diretório com morada, telefone e mapa</span></span>${icone("chevron-right", 20, "chev")}</a>
+<a class="link-card" href="/negocios/adicionar"><span class="ibox v lg">${icone("plus")}</span><span class="grow"><span class="b17">Tem um negócio?<span class="sr">. </span></span><span class="s15 sub">Adicione-o gratuitamente ao diretório</span></span>${icone("chevron-right", 20, "chev")}</a>
 </section></div>
 </div>`;
   return pagina({

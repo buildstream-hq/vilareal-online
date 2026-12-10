@@ -176,7 +176,7 @@ var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concer
 
 var rowLink = (href, ic, titulo, sub, tel = "", nome = "") => {
   let ext = /^https?:/.test(href);
-  return `<div class="res-row"><a href="${escHtml(href)}"${ext ? ' rel="noopener" target="_blank"' : ""}><span class="ibox v">${icone(ic, 22)}</span><span class="grow"><span class="b17">${escHtml(titulo)}</span>${sub ? `<span class="s15 sub">${escHtml(sub)}</span>` : ""}</span></a>${tel ? `<a class="call" href="tel:${escHtml(tel)}" aria-label="Ligar para ${escHtml(nome || titulo)}">${icone("phone", 18)}<span>${escHtml(fmtTel(tel))}</span></a>` : ""}</div>`;
+  return `<div class="res-row"><a href="${escHtml(href)}"${ext ? ' rel="noopener" target="_blank"' : ""}><span class="ibox v">${icone(ic, 22)}</span><span class="grow"><span class="b17">${escHtml(titulo)}${sub ? '<span class="sr">. </span>' : ""}</span>${sub ? `<span class="s15 sub">${escHtml(sub)}</span>` : ""}</span></a>${tel ? `<a class="call" href="tel:${escHtml(tel)}" aria-label="Ligar para ${escHtml(nome || titulo)}">${icone("phone", 18)}<span>${escHtml(fmtTel(tel))}</span></a>` : ""}</div>`;
 };
 
 var grupo = (ic, t, n, html) =>

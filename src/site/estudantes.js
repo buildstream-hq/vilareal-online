@@ -13,7 +13,7 @@ async function paginaEstudantes(env, url, a = "") {
     desc: "Guia de chegada à UTAD para estudantes em Vila Real.",
     path: "/estudantes",
     tab: "estudantes",
-    body: `<section class="sec t"><h1 class="h1">Estudantes</h1><p class="lead">Para quem chega à UTAD e para quem já cá está.</p></section>\n<section class="sec"><h2 class="h2">Guia de chegada</h2><div class="mt6">${ESTUDANTES_SECCOES.map(([h, d, p, m]) => `<a class="list-row" href="/estudantes/guia#${h}"><span class="ibox v lg">${icone(d)}</span><span class="grow"><span class="b17">${p}</span><span class="s15 sub">${m}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>
+    body: `<section class="sec t"><h1 class="h1">Estudantes</h1><p class="lead">Para quem chega à UTAD e para quem já cá está.</p></section>\n<section class="sec"><h2 class="h2">Guia de chegada</h2><div class="mt6">${ESTUDANTES_SECCOES.map(([h, d, p, m]) => `<a class="list-row" href="/estudantes/guia#${h}"><span class="ibox v lg">${icone(d)}</span><span class="grow"><span class="b17">${p}<span class="sr">. </span></span><span class="s15 sub">${m}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>
 ${caixaNewsletter(void 0, "estudantes")}`,
   });
 }
