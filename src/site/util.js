@@ -79,7 +79,7 @@ ${caixaNewsletter("Receba os avisos da semana no seu email", "util")}`;
         .map(
           (
             p,
-          ) => `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="b17">${escHtml(p.nome)}</span>${p.descricao ? `<span class="s15 sub">${escHtml(p.descricao)}</span>` : ""}${p.morada ? `<span class="s15">${escHtml(p.morada)}</span>` : ""}${p.horario ? `<span class="s15"><strong>Horário:</strong> ${escHtml(p.horario)}</span>` : ""}
+          ) => `<div class="card" data-fi style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="b17">${escHtml(p.nome)}</span>${p.descricao ? `<span class="s15 sub">${escHtml(p.descricao)}</span>` : ""}${p.morada ? `<span class="s15">${escHtml(p.morada)}</span>` : ""}${p.horario ? `<span class="s15"><strong>Horário:</strong> ${escHtml(p.horario)}</span>` : ""}
 <div class="btns mt6">${p.telefone ? `<a class="btn sm" href="tel:${escHtml(p.telefone.replace(/\s/g, ""))}">${icone("phone", 20)}${escHtml(p.telefone)}</a>` : ""}${safeUrl(p.site) ? `<a class="btn sm o" href="${escHtml(safeUrl(p.site))}" rel="noopener" target="_blank">${icone("globe", 20)}Site</a>` : p.morada ? `<a class="btn sm o" href="${linkDirecoes(p.lat, p.lng, p.morada)}" rel="noopener" target="_blank">${icone("navigation", 20)}Como chegar</a>` : ""}</div>
 ${safeUrl(p.fonte_url) ? `<span class="s14 sub">Fonte: <a href="${escHtml(safeUrl(p.fonte_url))}" rel="noopener" target="_blank">${escHtml(hostOf(p.fonte_url))}</a>${p.verificado_em ? `. Verificado a ${escHtml(dataComAno(p.verificado_em))}` : ""}.</span>` : ""}</div>`,
         )
@@ -139,7 +139,8 @@ ${safeUrl(p.fonte_url) ? `<span class="s14 sub">Fonte: <a href="${escHtml(safeUr
           rest = all.filter((x) => !kn.has(x.grupo)),
           GG = GR.map(([k, t]) => [k, t, all.filter((x) => x.grupo === k)]).filter((x) => x[2].length);
         rest.length && GG.push(["outros", "Outros", rest]);
-        return `${SOS_HTML}<nav class="mt14" aria-label="Secções" style="display:flex;flex-wrap:wrap;gap:8px">${GG.map(([k, t, L]) => `<a class="chip" style="text-decoration:none" href="#${k}">${t} <span style="opacity:.7">${L.length}</span></a>`).join("")}</nav>${GG.map(([k, t, L]) => `<h2 class="h2 mt20" id="${k}" style="scroll-margin-top:80px">${t}</h2><div class="stack mt14">${r(L)}</div>`).join("")}`;
+        // Caixa para filtrar os contactos enquanto se escreve (auditoria P16, 10 dez 2026). Só aparece com JavaScript (app.js, data-filtro).
+        return `${SOS_HTML}<div id="ct-lista"><div class="f mt14" hidden><label class="lbl" for="ct-q">Procurar um contacto</label><input class="inp" id="ct-q" type="search" data-filtro="ct-lista" placeholder="Ex.: GNR, hospital, água, Mateus" autocomplete="off" enterkeyhint="search"><p class="s15 sub" aria-live="polite" data-fconta></p></div><nav class="mt14" aria-label="Secções" style="display:flex;flex-wrap:wrap;gap:8px" data-fnav>${GG.map(([k, t, L]) => `<a class="chip" style="text-decoration:none" href="#${k}">${t} <span style="opacity:.7">${L.length}</span></a>`).join("")}</nav>${GG.map(([k, t, L]) => `<section data-fg><h2 class="h2 mt20" id="${k}" style="scroll-margin-top:80px">${t}</h2><div class="stack mt14">${r(L)}</div></section>`).join("")}</div>`;
       })()));
   else return null;
   let h = `${t}<section class="sec" style="padding-top:12px"><h1 class="h1">${escHtml(i)}</h1><div class="mt16">${c}</div></section>${caixaNewsletter("Receba os avisos da semana no seu email", "util-" + o)}`;
