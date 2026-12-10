@@ -115,6 +115,7 @@ ${
             (re) =>
               cartaoEvento(re, {
                 mini: false,
+                semCat: !!c,
               }),
           ).join("")}</section>${i === "fds" ? "" : midNlSec((MIDN += O.length), f.length)}`;
         })
@@ -462,7 +463,10 @@ function cartaoEvento(e, op) {
     escHtml(e.slug) +
     '">' +
     (mini ? miniData(ref) : '<span class="' + cl + '">' + escHtml(col) + "</span>") +
-    '\n<div class="grow" style="gap:2px"><span class="b17">' +
+    '\n<div class="grow" style="gap:2px">' +
+    // Categoria por cima do título (10 dez 2026); não aparece em «Outros» nem nas páginas já filtradas por categoria.
+    (e.categoria && e.categoria !== "Outros" && !(op && op.semCat) ? '<span class="ev-cat">' + escHtml(e.categoria) + "</span>" : "") +
+    '<span class="b17">' +
     escHtml(e.titulo) +
     "</span>" +
     (mini || lg ? '<span class="s15 sub">' + escHtml(sub) + "</span>" : "") +
