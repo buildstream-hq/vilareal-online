@@ -1,5 +1,6 @@
 // Página do mapa e os dados que ela mostra.
 import {
+  CATEGORIAS_EVENTOS,
   dataLisboa,
   dbPrimeira,
   dbTodas,
@@ -8,15 +9,22 @@ import {
   filtroPublicado,
   fmtHora,
   maiuscula,
+  slugify,
   somarDias,
 } from "./base.js";
 import { icone } from "./icones.js";
 import { ICONE_CATEGORIA, MAPLIBRE_HEAD, VERSAO_ASSETS, miniData, pagina } from "./layout.js";
 import { negTodos, tipoDe } from "./negocios.js";
 
+// Lista ↔ mapa (auditoria P11, 10 dez 2026): aceita ?ver=eventos|negocios|util (a agenda ligava com ?ver=eventos e o mapa abria vazio)
+// e ?categoria=<slug> vinda da agenda, que filtra os eventos no mapa e volta à mesma lista no botão «Lista».
 function paginaMapa(url) {
-  let o = url.searchParams.get("ver") || "",
-    a = (r) => !o || o === r,
+  let o = url.searchParams.get("ver") || "";
+  o = { eventos: "e", negocios: "n", util: "u" }[o] || o;
+  let cs = (url.searchParams.get("categoria") || "").slice(0, 60),
+    cn = (o === "" || o === "e") && CATEGORIAS_EVENTOS.find((c) => slugify(c) === cs);
+  cn || (cs = "");
+  let a = (r) => !o || o === r,
     t = (r, n, i) =>
       `<button class="chip" type="button" data-t="${r}" aria-pressed="${a(r)}"><span class="sw" style="background:${i}"></span><span>${n}</span></button>`,
     icons = {};
@@ -32,14 +40,15 @@ function paginaMapa(url) {
     ...Object.values(ICONE_CATEGORIA),
   ])
     icons[k2] = icone(k2, 20);
-  let lista = o === "n" ? "/negocios" : o === "u" ? "/util" : "/agenda",
+  let lista = o === "n" ? "/negocios" : o === "u" ? "/util" : "/agenda" + (cs ? "?categoria=" + cs : ""),
     s = `<div class="mapa-page"><h1 class="sr">Mapa de Vila Real</h1>
-<div class="mapa-filtros" role="group" aria-label="O que mostrar no mapa">${t("e", "Eventos", "#6d1f2c")}${t("n", "Negócios", "#2b2a29")}${t("u", "Útil", "#4f6b3a")}</div>
+<div class="mapa-filtros" role="group" aria-label="O que mostrar no mapa">${t("e", cn ? "Eventos: " + cn : "Eventos", "#6d1f2c")}${t("n", "Negócios", "#2b2a29")}${t("u", "Útil", "#4f6b3a")}</div>
 <div id="map" role="region" aria-label="Mapa interativo"></div>
 <span class="tag ex ex-mapa" id="mapa-ex" hidden style="background:#fff;height:28px">Inclui exemplos</span>
 <a class="mapa-lista" href="${lista}">${icone("list", 20)}<span>Lista</span></a>\n<div class="sheet" id="sheet" role="dialog" aria-live="polite" aria-label="Detalhes do local"><span class="grab" aria-hidden="true"></span><div id="sheet-in"></div></div>\n<noscript><p class="sec">O mapa precisa de JavaScript. Veja a <a href="/agenda">agenda</a>, os <a href="/negocios">negócios</a> e o <a href="/util">guia útil</a> em lista.</p></noscript></div>\n<script type="application/json" id="mapa-cfg">${JSON.stringify(
       {
         IC: icons,
+        cat: cs,
         on: {
           e: a("e"),
           n: a("n"),
@@ -85,6 +94,7 @@ async function dadosMapa(env) {
         lat: i.lat,
         lng: i.lng,
         url: `/agenda/${i.slug}`,
+        cat: slugify(i.categoria),
         ex: !!i.exemplo,
         mini: miniData(i.inicio),
       })),
