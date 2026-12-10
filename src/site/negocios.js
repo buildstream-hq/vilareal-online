@@ -186,7 +186,7 @@ var tipoChips = (todos, t, tp, d, r) => {
     return d + (s ? "?" + s : "");
   };
   let ch = ([x, c]) =>
-      `<a class="chip" style="text-decoration:none"${(x || "") === (tp || "") ? ' aria-current="true"' : ""} href="${escHtml(lk(x))}">${x ? escHtml(x) : "Todos"} <span style="opacity:.7">${c}</span></a>`,
+      `<a class="chip" data-fi style="text-decoration:none"${(x || "") === (tp || "") ? ' aria-current="true"' : ""} href="${escHtml(lk(x))}">${x ? escHtml(x) : "Todos"} <span style="opacity:.7">${c}</span></a>`,
     top = L.slice(0, 5),
     more = L.slice(5),
     sel = more.find((z) => z[0] === tp);
@@ -194,7 +194,27 @@ var tipoChips = (todos, t, tp, d, r) => {
     top.push(sel);
     more = more.filter((z) => z !== sel);
   }
-  return `<section class="sec" style="padding-top:14px" aria-label="Tipo"><div style="display:flex;flex-wrap:wrap;gap:8px">${[["", tot], ...top].map(ch).join("")}</div>${more.length ? `<details class="mt10"><summary class="more" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Mais tipos (${more.length})</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${more.map(ch).join("")}</div></details>` : ""}</section>`;
+  return `<section class="sec" style="padding-top:14px" aria-label="Tipo" id="tp-lista"><div style="display:flex;flex-wrap:wrap;gap:8px">${[["", tot], ...top].map(ch).join("")}</div>${more.length ? `<details class="mt10"><summary class="more" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Mais tipos (${more.length})</summary><div class="f mt6" hidden><label class="lbl" for="tp-q">Procurar um tipo</label><input class="inp" id="tp-q" type="search" data-filtro="tp-lista" data-fun="tipo" placeholder="Ex.: advogado, veterinário" autocomplete="off" enterkeyhint="search"><p class="s15 sub" aria-live="polite" data-fconta></p></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${more.map(ch).join("")}</div></details>` : ""}</section>`;
+};
+
+// Filtros ativos por cima da lista, cada um com × para o tirar (auditoria P09, 10 dez 2026).
+var filtrosAtivos = (url, t, tp, r, s) => {
+  let L = [];
+  let lk = (sem) => {
+    let q = new URLSearchParams(url.searchParams);
+    q.delete("p");
+    if (sem === "categoria") q.delete("tipo");
+    else q.delete(sem);
+    let base = t && sem !== "categoria" ? `/negocios/categoria/${slugify(t)}` : "/negocios",
+      x = q.toString();
+    return base + (x ? "?" + x : "");
+  };
+  if (s) L.push(["q", "«" + s + "»"]);
+  if (t) L.push(["categoria", t]);
+  if (tp) L.push(["tipo", tp]);
+  if (r) L.push(["freguesia", r]);
+  if (!L.length) return "";
+  return `<section class="sec" style="padding-top:12px" aria-label="Filtros ativos"><div class="chips">${L.map(([k, v]) => `<a class="chip" style="text-decoration:none;gap:6px" href="${escHtml(lk(k))}" rel="nofollow">${icone("x", 18)}<span class="sr">Tirar o filtro </span>${escHtml(v)}</a>`).join("")}</div></section>`;
 };
 
 var negMatch = (b, q) => {
@@ -245,6 +265,7 @@ async function paginaNegocios(e, url, a = "") {
 <form method="get" action="${d}" role="search"><section class="sec" style="padding-top:18px"><div class="f"><label for="q">Procurar um negócio ou serviço</label>\n<div class="search-form">${tp ? `<input type="hidden" name="tipo" value="${escHtml(tp)}">` : ""}<input class="inp" id="q" type="search" name="q" value="${escHtml(s)}" placeholder="Nome, rua ou serviço" enterkeyhint="search"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Procurar">${icone("search", 22)}</button></div></div>
 <div style="display:flex;gap:8px;margin-top:12px;align-items:flex-end">${temHorario ? `<label class="chip"${n ? ' aria-pressed="true"' : ""}><input type="checkbox" name="aberto" value="1"${n ? " checked" : ""} data-autosubmit style="accent-color:#fff;width:18px;height:18px;margin:0">Aberto agora</label>` : ""}
 <select class="inp" style="height:44px;border-radius:999px;font-weight:600;width:auto;flex:1" name="freguesia" aria-label="Freguesia" data-autosubmit><option value="">Todas as freguesias</option>${FREGUESIAS.map((m) => `<option${m === r ? " selected" : ""}>${escHtml(m)}</option>`).join("")}</select></div></section></form>
+${filtrosAtivos(url, t, tp, r, s)}
 ${t ? tipoChips(todos, t, tp, d, r) : ""}
 ${
   i
