@@ -201,11 +201,11 @@ function ctaTipo(a) {
 
 function mailHtml(titulo, corpo) {
   return (
-    '<div style="background:#faf6f0;padding:24px;font-family:Arial,sans-serif;color:#2b2a29"><div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden"><div style="background:#6d1f2c;color:#faf6f0;padding:16px 20px;font-family:Georgia,serif;font-size:20px;font-weight:bold"><img src="https://vilareal.online/assets/icon-180.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0">Vila Real Online</div><div style="padding:24px 20px;font-size:16px;line-height:1.5;color:#2b2a29"><h1 style="font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 14px;color:#2b2a29">' +
+    '<div style="background:#faf6f0;padding:24px;font-family:Lora,Georgia,Times New Roman,serif;color:#1c232b"><div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6ddd0;border-radius:6px;overflow:hidden"><div style="padding:16px 20px;border-bottom:1px solid #e6ddd0"><img src="https://vilareal.online/assets/icon-180.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0"><span style="vertical-align:middle;font-family:Playfair Display,Georgia,Times New Roman,serif;font-size:20px;font-weight:bold;color:#1f2d3d">Vila Real Online</span></div><div style="padding:24px 20px;font-size:16px;line-height:1.55;color:#1c232b"><h1 style="font-family:Playfair Display,Georgia,Times New Roman,serif;font-size:26px;line-height:1.2;margin:0 0 14px;color:#1c232b">' +
     titulo +
     "</h1>" +
     corpo +
-    '</div></div><p style="max-width:520px;margin:12px auto 0;font-size:13px;color:#5e5a55;text-align:center">Vila Real Online · <a href="https://vilareal.online" style="color:#5e5a55">vilareal.online</a></p></div>'
+    '</div></div><p style="max-width:520px;margin:12px auto 0;font-size:13px;color:#5a626a;text-align:center">Vila Real Online · <a href="https://vilareal.online" style="color:#5a626a">vilareal.online</a></p></div>'
   );
 }
 
@@ -268,33 +268,33 @@ function boasVindas(ev, perfis) {
           (x) =>
             '<p style="margin:0 0 12px;font-size:16px"><a href="' +
             escHtml(x.url) +
-            '" style="color:#6d1f2c;font-weight:bold">' +
+            '" style="color:#1f2d3d;font-weight:bold">' +
             escHtml(x.titulo) +
-            '</a><br><span style="color:#5e5a55;font-size:15px">' +
+            '</a><br><span style="color:#5a626a;font-size:15px">' +
             escHtml(x.quando) +
             "</span></p>",
         )
         .join("") +
       '<p style="margin:0 0 22px;font-size:15px"><a href="' +
       SITE +
-      '/agenda/fim-de-semana?utm_source=boasvindas" style="color:#6d1f2c">Ver a agenda completa do fim de semana</a></p>'
+      '/agenda/fim-de-semana?utm_source=boasvindas" style="color:#1f2d3d">Ver a agenda completa do fim de semana</a></p>'
     : '<p style="margin:22px 0"><a href="' +
       BV_URL +
-      '" style="background:#6d1f2c;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>';
+      '" style="background:#1f2d3d;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>';
   var pfHtml = perfis
-    ? '<div style="margin:0 0 22px;padding:16px;border-radius:10px;background:#f3e6e4">' +
+    ? '<div style="margin:0 0 22px;padding:16px;border-radius:6px;background:#f4ece1">' +
       '<p style="margin:0 0 12px;font-size:17px"><strong>Uma pergunta, um clique:</strong> qual destas o descreve melhor?</p>' +
       perfis
         .map(
           (x) =>
             '<a href="' +
             escHtml(x[2]) +
-            '" style="display:block;margin:0 0 8px;padding:12px 16px;border-radius:10px;background:#ffffff;border:1.5px solid #6d1f2c;color:#6d1f2c;text-decoration:none;font-weight:bold">' +
+            '" style="display:block;margin:0 0 8px;padding:12px 16px;border-radius:6px;background:#ffffff;border:1.5px solid #1f2d3d;color:#1f2d3d;text-decoration:none;font-weight:bold">' +
             x[1] +
             "</a>",
         )
         .join("") +
-      '<p style="margin:4px 0 0;font-size:14px;color:#5e5a55">Ajuda-nos a escolher o que pôr na newsletter. Não é obrigatório.</p></div>'
+      '<p style="margin:4px 0 0;font-size:14px;color:#5a626a">Ajuda-nos a escolher o que pôr na newsletter. Não é obrigatório.</p></div>'
     : "";
   var html = mailHtml(
     "Obrigado por confirmar!",
@@ -305,7 +305,7 @@ function boasVindas(ev, perfis) {
       p +
       '<strong>Conhece alguém que vai gostar?</strong> Reencaminhe-lhe este email ou envie-lhe esta ligação: <a href="' +
       RV_URL +
-      '" style="color:#6d1f2c">vilareal.online/newsletter</a></p><p style="margin:0;font-size:14px;color:#5e5a55">Para sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.</p>',
+      '" style="color:#1f2d3d">vilareal.online/newsletter</a></p><p style="margin:0;font-size:14px;color:#5a626a">Para sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.</p>',
   );
   var text =
     "Obrigado por confirmar!\n\nA sua subscrição está ativa. Todas as quintas-feiras de manhã recebe a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.\n\n" +
