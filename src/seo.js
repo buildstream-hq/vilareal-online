@@ -1435,7 +1435,7 @@ const MANIFEST = JSON.stringify({
   scope: "/",
   display: "standalone",
   background_color: "#faf6f0",
-  theme_color: "#6d1f2c",
+  theme_color: "#1f2d3d",
   icons: [
     { src: "/assets/icon-180.png", sizes: "180x180", type: "image/png" },
     { src: "/assets/logo.svg", sizes: "any", type: "image/svg+xml" },
