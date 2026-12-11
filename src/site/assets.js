@@ -51,6 +51,26 @@ var FONTES_WOFF2 = {
     `${FONTSOURCE}/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-700-normal.woff2`,
     "font/woff2",
   ],
+  "/assets/playfair-700.woff2": [
+    `${FONTSOURCE}/playfair-display@5.3.1/files/playfair-display-latin-700-normal.woff2`,
+    "font/woff2",
+  ],
+  "/assets/lora-400.woff2": [
+    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-400-normal.woff2`,
+    "font/woff2",
+  ],
+  "/assets/lora-600.woff2": [
+    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-600-normal.woff2`,
+    "font/woff2",
+  ],
+  "/assets/lora-700.woff2": [
+    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-700-normal.woff2`,
+    "font/woff2",
+  ],
+  "/assets/plexmono-500.woff2": [
+    `${FONTSOURCE}/ibm-plex-mono@5.3.2/files/ibm-plex-mono-latin-500-normal.woff2`,
+    "font/woff2",
+  ],
   "/assets/maplibre-gl.js": [
     "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
     "application/javascript; charset=utf-8",
