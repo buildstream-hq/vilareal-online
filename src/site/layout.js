@@ -54,7 +54,7 @@ ${c ? "" : `<nav class="tabs" aria-label="Navegação principal"><div class="wra
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "22";
+var VERSAO_ASSETS = "23";
 
 var waToken = "";
 
