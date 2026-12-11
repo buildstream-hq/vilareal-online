@@ -19,38 +19,6 @@ var ASSETS = {
 var FONTSOURCE = "https://cdn.jsdelivr.net/npm/@fontsource";
 
 var FONTES_WOFF2 = {
-  "/assets/inter-400.woff2": [
-    "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-400-normal.woff2",
-    "font/woff2",
-  ],
-  "/assets/inter-600.woff2": [
-    "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-600-normal.woff2",
-    "font/woff2",
-  ],
-  "/assets/inter-700.woff2": [
-    "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-700-normal.woff2",
-    "font/woff2",
-  ],
-  "/assets/besley-700.woff2": [
-    `${FONTSOURCE}/besley@5.3.0/files/besley-latin-700-normal.woff2`,
-    "font/woff2",
-  ],
-  "/assets/besley-800.woff2": [
-    `${FONTSOURCE}/besley@5.3.0/files/besley-latin-800-normal.woff2`,
-    "font/woff2",
-  ],
-  "/assets/atkinson-400.woff2": [
-    `${FONTSOURCE}/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-400-normal.woff2`,
-    "font/woff2",
-  ],
-  "/assets/atkinson-600.woff2": [
-    `${FONTSOURCE}/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2`,
-    "font/woff2",
-  ],
-  "/assets/atkinson-700.woff2": [
-    `${FONTSOURCE}/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-700-normal.woff2`,
-    "font/woff2",
-  ],
   "/assets/playfair-700.woff2": [
     `${FONTSOURCE}/playfair-display@5.3.1/files/playfair-display-latin-700-normal.woff2`,
     "font/woff2",
