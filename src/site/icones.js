@@ -100,10 +100,10 @@ var icone = (e, o = 24, a = "") =>
   `<svg aria-hidden="true" class="ic ${a}" width="${o}" height="${o}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES[e] || ""}</svg>`;
 
 var LOGO_PATH =
-  "M53 -22.4Q51.9 -19.9 51.2 -19.4Q50.5 -19 49.9 -20Q49.4 -21 48.8 -22.8Q48.2 -24.7 47.4 -26.7L33.7 -61.4Q33.2 -62.6 33.5 -63.1Q33.9 -63.7 35.6 -63.7H41.9Q43.5 -63.7 43.9 -64.1Q44.4 -64.5 44.4 -66V-72.5Q44.4 -74 44 -74.5Q43.6 -75 42.2 -75H2.2Q0.6 -75 0.1 -74.7Q-0.4 -74.4 -0.4 -72.7V-66.4Q-0.4 -64.8 0 -64.2Q0.4 -63.7 2 -63.7H8.5Q10.5 -63.7 11 -63.3Q11.5 -63 12 -61.7L37.8 -1Q38.4 0.6 39.2 1Q39.9 1.5 42.2 1.5H51.9Q53.6 1.5 54.3 1.2Q55.1 0.9 55.4 0.2Q55.8 -0.5 56.2 -1.6L82.1 -61.2Q82.6 -62.5 83.2 -63.1Q83.8 -63.7 85.8 -63.7H90.9Q92.1 -63.7 92.5 -64.1Q93 -64.5 93 -65.7V-72.5Q93 -74.2 92.3 -74.6Q91.7 -75 90.2 -75H63.6Q62 -75 61.6 -74.5Q61.3 -73.9 61.3 -72.3V-65.8Q61.3 -64.4 61.7 -64Q62.1 -63.7 63.6 -63.7H67.5Q69.6 -63.7 69.9 -63.2Q70.2 -62.8 69.5 -61.2Z";
+  "M678 708V688Q656 680 631.5 653.0Q607 626 586 569L375 -2Q367 -1 358 -1H323Q314 -1 306 -2L51 624Q37 660 20.0 673.5Q3 687 -12 688V708Q18 707 58.5 706.0Q99 705 140 705Q186 705 226.5 706.0Q267 707 292 708V688Q260 687 242.0 680.5Q224 674 222.0 656.5Q220 639 234 604L410 156L533 488Q560 563 561.0 606.0Q562 649 540.0 668.0Q518 687 477 688V708Q511 707 541.0 706.0Q571 705 602 705Q624 705 643.5 706.0Q663 707 678 708Z";
 
-var LOGO_MARCA = `<svg class="mark" aria-hidden="true" viewBox="-1 -76 95 79" width="34" height="28"><path d="${LOGO_PATH}" fill="currentColor"/><circle cx="82" cy="-10.5" r="12" fill="#f4c542"/></svg>`;
+var LOGO_MARCA = `<svg class="mark" aria-hidden="true" viewBox="-20 -720 920 730" width="35" height="28"><path transform="scale(1 -1)" d="${LOGO_PATH}" fill="#1f2d3d"/><circle cx="800" cy="-78" r="78" fill="#b24a2d"/></svg>`;
 
-var LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><rect width="128" height="128" rx="28" fill="#0f4c81"/><g transform="translate(25.3 94.7) scale(0.835)"><path d="${LOGO_PATH}" fill="#faf6f0"/><circle cx="82" cy="-10.5" r="12" fill="#f4c542"/></g></svg>`;
+var LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><rect width="128" height="128" rx="28" fill="#1f2d3d"/><g transform="translate(20.4 98.8) scale(0.098)"><path transform="scale(1 -1)" d="${LOGO_PATH}" fill="#faf6f0"/><circle cx="810" cy="-95" r="95" fill="#b24a2d"/></g></svg>`;
 
 export { LOGO_MARCA, LOGO_SVG, icone };
