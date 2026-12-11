@@ -824,7 +824,7 @@ async function incidente(env, caminho, estado, erro) {
     console.error("alerta", e && e.message);
   }
 }
-const PAG_ERRO = `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algo correu mal | Vila Real Online</title><meta name="robots" content="noindex"></head><body style="font-family:Arial,sans-serif;background:#faf6f0;color:#2b2a29;margin:0;padding:48px 20px;text-align:center"><h1 style="font-family:Georgia,serif;color:#6d1f2c">Algo correu mal</h1><p>Tente de novo dentro de instantes.</p><p><a href="/" style="color:#6d1f2c">Ir para o início</a></p><p>Farmácia de serviço: ligue 1400.</p></body></html>`;
+const PAG_ERRO = `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algo correu mal | Vila Real Online</title><meta name="robots" content="noindex"></head><body style="font-family:Arial,sans-serif;background:#faf6f0;color:#2b2a29;margin:0;padding:48px 20px;text-align:center"><h1 style="font-family:Georgia,serif;color:#1f2d3d">Algo correu mal</h1><p>Tente de novo dentro de instantes.</p><p><a href="/" style="color:#6d1f2c">Ir para o início</a></p><p>Farmácia de serviço: ligue 1400.</p></body></html>`;
 
 // «Viu algo errado?» (28 nov 2026): correções dos leitores, guardadas em correcoes e revistas pela vigia.
 const temCorrigir = (p) =>
