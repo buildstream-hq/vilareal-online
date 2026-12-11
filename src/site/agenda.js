@@ -106,8 +106,8 @@ async function paginaAgenda(env, url, a = "") {
         g: d,
       },
     )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda">Todas as datas</a>' : ""}</div>
-<form method="get" action="${L}" style="display:flex;align-items:flex-end;gap:8px;margin-top:14px">
-<div class="f grow"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
+<form method="get" action="${L}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:14px">
+<div class="f grow" style="min-width:210px"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
 <a class="chip" style="height:48px" href="${L}${j({
       cat: c,
       g: !d,
