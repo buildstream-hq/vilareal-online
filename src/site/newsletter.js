@@ -471,33 +471,73 @@ async function lembretes(env) {
   }
 }
 
+// Cada inscrito confirmado entra no segmento da newsletter no Resend (14 dez 2026: a cópia diária das 7h23 foi apagada).
+// O POST /contacts do Resend cria ou atualiza o contacto (também volta a pôr unsubscribed=false).
+// Se falhar, tenta mais uma vez; se voltar a falhar, sai um alerta para ALERT_TO só com o n.º do inscrito, sem o email.
 async function contactoResend(env, row) {
-  if (!env.RESEND_CONTACTS_KEY) return;
-  try {
-    var r = await fetch("https://api.resend.com/contacts", {
-      method: "POST",
-      headers: {
-        authorization: "Bearer " + env.RESEND_CONTACTS_KEY,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        email: row.email,
-        unsubscribed: false,
-        segments: [
-          {
-            id: "10f09c25-695a-483e-8853-de31178fcf22",
+  var erro = "";
+  if (!env.RESEND_CONTACTS_KEY) erro = "falta o secret RESEND_CONTACTS_KEY no Worker";
+  else
+    for (var tentativa = 1; tentativa <= 2; tentativa++) {
+      try {
+        var r = await fetch("https://api.resend.com/contacts", {
+          method: "POST",
+          headers: {
+            authorization: "Bearer " + env.RESEND_CONTACTS_KEY,
+            "content-type": "application/json",
           },
-        ],
+          body: JSON.stringify({
+            email: row.email,
+            unsubscribed: false,
+            segments: [
+              {
+                id: "10f09c25-695a-483e-8853-de31178fcf22",
+              },
+            ],
+          }),
+        });
+        if (r.ok) return;
+        erro =
+          "o Resend respondeu " +
+          r.status +
+          ": " +
+          (await r.text()).slice(0, 200).replace(/[^\s"<>@]+@[^\s"<>@]+/g, "[email]");
+        if (r.status >= 400 && r.status < 500 && r.status !== 429) break;
+      } catch (x) {
+        erro = "o pedido ao Resend falhou: " + String((x && x.message) || x).slice(0, 200);
+      }
+      if (tentativa === 1) await new Promise((ok) => setTimeout(ok, 1500));
+    }
+  console.error("resend-contacto", row.id, erro);
+  await alertaContacto(env, row, erro);
+}
+
+async function alertaContacto(env, row, erro) {
+  if (!env.ALERT_TO || !env.RESEND_KEY) return;
+  try {
+    var hora = new Date().toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
+    var rr = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: "Vila Real Online <alertas@vilareal.online>",
+        to: [env.ALERT_TO],
+        subject: "Vila Real Online: um inscrito não entrou no Resend",
+        text:
+          "O inscrito n.º " +
+          row.id +
+          " da tabela subscribers confirmou a subscrição (" +
+          hora +
+          "), mas não foi acrescentado ao segmento «Vila Real Online — Newsletter» do Resend.\n\nErro: " +
+          erro +
+          "\n\nEnquanto não for acrescentado, não recebe a newsletter. Abra o projeto VRO - Site no Claude e peça para acrescentar o inscrito n.º " +
+          row.id +
+          " ao segmento.",
       }),
     });
-    if (!r.ok)
-      console.error(
-        "resend-contacto",
-        r.status,
-        (await r.text()).slice(0, 200).replace(/[^\s"<>@]+@[^\s"<>@]+/g, "[email]"),
-      );
+    if (!rr.ok) console.error("alerta contacto resend", rr.status);
   } catch (x) {
-    console.error("resend-contacto", x && x.message);
+    console.error("alerta contacto", x && x.message);
   }
 }
 
