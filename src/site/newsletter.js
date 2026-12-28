@@ -13,6 +13,7 @@ import {
   fmtHora,
   somarDias,
 } from "./base.js";
+import { EDICAO_EXEMPLO } from "./edicao-exemplo.js";
 import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
 import { caixaNewsletter, pagina } from "./layout.js";
@@ -29,44 +30,66 @@ async function paginaNewsletter(env, o = "") {
       body: r,
     });
   }
-  // Auditoria P12 (10 dez 2026): tempo de leitura e eventos confirmados junto ao título, e uma amostra da última edição.
-  let hj = dataLisboa(),
-    [a, ult, cf] = await Promise.all([
-      dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30"),
-      dbPrimeira(env, "SELECT data, titulo, html FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 1"),
-      dbPrimeira(
-        env,
-        `SELECT COUNT(*) AS n FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 AND exemplo=0 AND verificado=1 AND COALESCE(fonte_url,'')<>''`,
-        hj,
-        somarDias(hj, 7),
-      ),
-    ]),
-    pal = ult && ult.html ? String(ult.html).replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length : 0,
-    min = pal ? Math.max(1, Math.round(pal / 200)) : 0,
-    nCf = (cf && cf.n) || 0,
-    prova = [min ? `Leitura de ${min} ${min === 1 ? "minuto" : "minutos"}` : "", nCf >= 5 ? `${nCf} eventos confirmados na fonte esta semana` : ""].filter(Boolean),
-    amostra = ult && ult.html
-      ? `\n<section class="sec"><h2 class="h2">A última edição</h2><p class="s15 sub mt6">${escHtml(dataComAno(ult.data))}: «${escHtml(ult.titulo)}»</p><div class="mt10" style="position:relative;height:460px;overflow:hidden;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff" aria-hidden="true"><iframe title="Amostra da última edição" tabindex="-1" loading="lazy" sandbox="" scrolling="no" srcdoc="${escHtml(String(ult.html).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter"))}" style="display:block;width:100%;height:1400px;border:0;pointer-events:none"></iframe><div style="position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(rgba(255,255,255,0),#fff)"></div></div><a class="btn o mt10" href="/newsletter/${escHtml(ult.data)}">Ler a edição completa</a></section>`
-      : "",
-    t = `<section class="sec t"><h1 class="h1">O fim de semana em Vila Real, todas as quintas no seu email</h1><p class="lead">Uma só mensagem por semana, à quinta-feira. Grátis.</p>${prova.length ? `<p class="mt10" style="display:flex;gap:8px;align-items:flex-start;font-weight:600">${icone("check", 20)}<span>${prova.join(" · ")}</span></p>` : ""}</section>\n<section class="sec"><h2 class="h2">O que recebe</h2><ul class="mt10" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px">${[
-      ["calendar-days", "A agenda do fim de semana"],
-      ["triangle-alert", "Os avisos úteis: cortes de água e de estrada"],
-      ["store", "Aberturas e novidades dos negócios locais"],
-    ]
-      .map(
-        ([s, r]) =>
-          `<li style="display:flex;gap:12px;align-items:center"><span class="ibox v">${icone(s, 22)}</span><span>${r}</span></li>`,
-      )
-      .join(
-        "",
-      )}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/subscrever" data-sub>\n<div class="f"><label for="nl-email">O seu email</label><input class="inp" id="nl-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div>\n<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">\n<label class="check"><input type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="hint">Pode sair quando quiser, com um clique. Não partilhamos o seu email com ninguém.</p></form></section>${amostra}\n<section class="sec"><h2 class="h2">Edições anteriores</h2><div class="mt6">${a.length ? a.map((s) => `<a class="list-row" href="/newsletter/${escHtml(s.data)}"><span class="grow"><span class="b17">${escHtml(s.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(s.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("") : '<p class="empty mt10">A primeira edição sai na quinta-feira, 26 de novembro de 2026.</p>'}</div></section>`;
+  // Página para onde apontam os anúncios (28 dez 2026): uma promessa, um campo e uma edição de exemplo, sem menus.
+  // A caixa de consentimento passou a frase junto ao botão, com o mesmo texto que fica guardado em consent_text.
+  let a = await dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30"),
+    ex = EDICAO_EXEMPLO,
+    t = `<div class="nx"><section class="nx-a"><h1 class="h1">Todas as quintas, o que vale a pena fazer em Vila Real</h1><p class="nx-l">Um email por semana com as nossas escolhas: o que é, a que horas, quanto custa e se dá para levar os miúdos. Lê-se em três minutos e é grátis.</p>${formNewsletter("nl", "topo")}<p class="nx-s">A próxima edição sai na ${escHtml(proximaQuinta())}.</p></section>
+<section class="nx-b"><h2 class="h2">Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t"><div class="nx-w" aria-hidden="true"><span>V<i>.</i></span><div><b>Vila Real Online</b><small>${escHtml(dataLonga(ex.data))}</small></div></div><hr>${ex.html}</div></article></section>
+<section class="nx-c"><h2 class="h2">Quer a próxima?</h2>${formNewsletter("nl-fim", "fim")}</section></div>
+<footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/sobre">Sobre e contacto</a></p></footer>`;
   return pagina({
     title: "Newsletter",
-    desc: "O fim de semana em Vila Real, todas as quintas no seu email. Grátis.",
+    desc: "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
     path: "/newsletter",
     body: t,
+    bare: true,
+    head: `<style>${CSS_NEWSLETTER}</style>`,
   });
 }
+
+function formNewsletter(id, f) {
+  return `<form class="nx-form" method="post" action="/subscrever?f=newsletter-${f}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nx-s">Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique. <a href="/privacidade">Política de privacidade</a></p></form>`;
+}
+
+// A edição sai à quinta de manhã; à própria quinta já se anuncia a seguinte.
+function proximaQuinta() {
+  let hj = dataLisboa(),
+    d = new Date(hj + "T12:00:00Z").getUTCDay();
+  return dataLonga(somarDias(hj, (4 - d + 7) % 7 || 7)).toLowerCase();
+}
+
+var CSS_NEWSLETTER = `body{padding-bottom:0}html{scroll-padding-bottom:0}
+.nx{padding:24px 20px 0;display:grid;gap:36px}
+.nx-l{margin-top:12px;font-size:18px;line-height:1.5}
+.nx-s{font-size:14px;line-height:1.5;color:var(--sub)}
+.nx-form{display:flex;flex-direction:column;gap:10px;margin:20px 0 12px}
+.nx-form label{font-size:15px;font-weight:600}
+.nx-form .inp,.nx-form .btn{height:52px}
+.nx-form .msg:empty{display:none}
+.nx-b .h2+.nx-s{margin:6px 0 14px}
+.nx-m{background:#fff;border:1px solid var(--linha);border-radius:var(--r-md);box-shadow:var(--sh-md)}
+.nx-m header{padding:14px 20px;border-bottom:1px solid var(--linha);font-size:15px;line-height:1.5}
+.nx-h{display:flex}.nx-h span{flex:none;width:72px;color:var(--sub)}.nx-h b{font-weight:400}
+.nx-v{margin-top:6px;color:var(--sub)}
+.nx h1,.nx h2,.nx h3{text-wrap:balance}
+.nx-t{padding:24px 20px;font-size:17px;line-height:1.6}
+.nx-t p,.nx-t ul{margin:0 0 12px}.nx-t>:last-child{margin-bottom:0}
+.nx-w{display:flex;align-items:center;gap:16px;font-family:var(--serif);font-weight:700;line-height:1.15}.nx-w>span{padding-right:16px;border-right:1px solid var(--linha);font-size:50px;line-height:1;color:var(--vinho)}.nx-w i{font-style:normal;color:#b24a2d}.nx-w b{display:block;font-size:23px}.nx-w small{display:block;margin-top:5px;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.nx-t hr{height:7px;margin:26px 0;border:0;background:radial-gradient(circle at 3.5px 50%,#b24a2d 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 3.5px) 50%,#b24a2d 3px,transparent 3.5px),linear-gradient(var(--linha),var(--linha)) center/calc(100% - 14px) 1px no-repeat}
+.nx-e{display:grid;grid-template-columns:44px minmax(0,1fr);margin-top:30px}.nx-n{font:700 30px/1 var(--serif);font-variant-numeric:lining-nums;color:#b24a2d}
+.nx-t .nx-k{margin:0 0 6px;font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#b24a2d}
+.nx-t h3{margin:0 0 10px;font-size:23px;line-height:1.22}
+.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
+.nx-t .nx-pr{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
+.nx-f{margin:40px 20px 0;padding:16px 0 32px;border-top:1px solid var(--linha);font-size:15px}
+.nx-f summary{padding:10px 0;cursor:pointer}
+.nx-f ul{margin:0 0 8px;padding:0;list-style:none}.nx-f li{padding:8px 0}.nx-f li span{display:block;font-size:14px;color:var(--sub)}
+.nx-f p{display:flex;flex-wrap:wrap;gap:0 20px}.nx-f p a{display:flex;align-items:center;min-height:44px}
+@media(min-width:1024px){main#conteudo>.wrap:not(.wide)>*{max-width:none}
+.nx{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0 64px;padding:48px 24px 0}
+.nx-a{position:sticky;top:112px;align-self:start}.nx-c{display:none}
+.nx-m header{padding:18px 32px}.nx-t{padding:32px}.nx-e{grid-template-columns:62px minmax(0,1fr)}.nx-n{font-size:40px}.nx-t h3{font-size:25px}.nx-f{margin:56px 24px 0}}`;
 
 function paginaObrigado(k2) {
   let e = encodeURIComponent(
@@ -100,6 +123,26 @@ function nlForm(t, id, src, top) {
   );
 }
 
+// UTM da visita: vem dos campos que o app.js acrescenta ao formulário. Se o navegador bloquear o sessionStorage
+// ou o JavaScript, lê-se do endereço da página que enviou o formulário (cabeçalho Referer).
+// Fica guardado «origem/campanha/anúncio»; o anúncio é o utm_content.
+function utmDe(a, e, cl) {
+  var s = cl(a.get("orig_s")),
+    c = cl(a.get("orig_c")),
+    n = cl(a.get("orig_n"));
+  if (!s) {
+    try {
+      var r = new URL(e.headers.get("referer") || "");
+      if (r.host === new URL(e.url).host) {
+        s = cl(r.searchParams.get("utm_source"));
+        c = cl(r.searchParams.get("utm_campaign"));
+        n = cl(r.searchParams.get("utm_content"));
+      }
+    } catch (x) {}
+  }
+  return { s: s, junto: s ? s + (c || n ? "/" + (c || "-") : "") + (n ? "/" + n : "") : "" };
+}
+
 function origem(a, e) {
   var cl = function (x) {
     return String(x || "")
@@ -107,9 +150,8 @@ function origem(a, e) {
       .replace(/[^a-z0-9_.-]/g, "")
       .slice(0, 60);
   };
-  var s = cl(a.get("orig_s")),
-    c = cl(a.get("orig_c"));
-  if (s) return c ? s + "/" + c : s;
+  var u = utmDe(a, e, cl);
+  if (u.s) return u.junto.slice(0, 200);
   var sp = new URL(e.url).searchParams;
   return (sp.get("f") || sp.get("utm_source") || e.headers.get("referer") || "").slice(0, 200) || null;
 }
@@ -164,8 +206,7 @@ function origem2(a, e) {
       .slice(0, n || 60);
   };
   var sp = new URL(e.url).searchParams,
-    us = cl(a.get("orig_s")),
-    uc = cl(a.get("orig_c")),
+    u = utmDe(a, e, cl),
     rf = cl(a.get("orig_r"), 80),
     en = cl(a.get("orig_l"), 120),
     pg = cl(a.get("orig_p"), 120),
@@ -176,9 +217,9 @@ function origem2(a, e) {
     } catch (x) {}
   }
   return {
-    canal: canalDe(us, rf),
+    canal: canalDe(u.s, rf),
     ref: rf || null,
-    utm: us ? (uc ? us + "/" + uc : us) : null,
+    utm: u.junto || null,
     entrada: en || null,
     pagina: pg || null,
     formulario: fm || null,
