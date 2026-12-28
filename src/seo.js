@@ -81,7 +81,7 @@ const META = {
   ],
   "/newsletter": [
     "Newsletter de Vila Real: o fim de semana no seu email",
-    "Todas as quintas, a agenda do fim de semana, avisos e novidades de Vila Real no seu email. Grátis.",
+    "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
   ],
 };
 const CRUMB = {
