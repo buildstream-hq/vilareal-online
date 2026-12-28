@@ -35,7 +35,7 @@ async function paginaNewsletter(env, o = "") {
   let a = await dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30"),
     ex = EDICAO_EXEMPLO,
     t = `<div class="nx"><section class="nx-a"><h1 class="h1">Todas as quintas, o que vale a pena fazer em Vila Real</h1><p class="nx-l">Um email por semana com as nossas escolhas: o que é, a que horas, quanto custa e se dá para levar os miúdos. Lê-se em três minutos e é grátis.</p>${formNewsletter("nl", "topo")}<p class="nx-s">A próxima edição sai na ${escHtml(proximaQuinta())}.</p></section>
-<section class="nx-b"><h2 class="h2">Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t">${ex.html}</div></article></section>
+<section class="nx-b"><h2 class="h2">Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t"><div class="nx-w" aria-hidden="true"><span>V<i>.</i></span><div><b>Vila Real Online</b><small>${escHtml(dataLonga(ex.data))}</small></div></div><hr>${ex.html}</div></article></section>
 <section class="nx-c"><h2 class="h2">Quer a próxima?</h2>${formNewsletter("nl-fim", "fim")}</section></div>
 <footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/sobre">Sobre e contacto</a></p></footer>`;
   return pagina({
@@ -73,11 +73,15 @@ var CSS_NEWSLETTER = `body{padding-bottom:0}html{scroll-padding-bottom:0}
 .nx-h{display:flex}.nx-h span{flex:none;width:72px;color:var(--sub)}.nx-h b{font-weight:400}
 .nx-v{margin-top:6px;color:var(--sub)}
 .nx h1,.nx h2,.nx h3{text-wrap:balance}
-.nx-t{padding:20px;font-size:17px;line-height:1.6}
-.nx-t p,.nx-t ul{margin:0 0 14px}.nx-t>:last-child{margin-bottom:0}
-.nx-t h3{margin:30px 0 8px;font-size:22px;line-height:1.25}
-.nx-t ul{padding:0;list-style:none}.nx-t li{padding:10px 0;border-top:1px solid var(--linha)}
-.nx-t .nx-pr{padding:10px 14px;border-radius:var(--r-md);background:var(--areia);font-size:15px;line-height:1.5}
+.nx-t{padding:24px 20px;font-size:17px;line-height:1.6}
+.nx-t p,.nx-t ul{margin:0 0 12px}.nx-t>:last-child{margin-bottom:0}
+.nx-w{display:flex;align-items:center;gap:16px;font-family:var(--serif);font-weight:700;line-height:1.15}.nx-w>span{padding-right:16px;border-right:1px solid var(--linha);font-size:50px;line-height:1;color:var(--vinho)}.nx-w i{font-style:normal;color:#b24a2d}.nx-w b{display:block;font-size:23px}.nx-w small{display:block;margin-top:5px;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.nx-t hr{height:7px;margin:26px 0;border:0;background:radial-gradient(circle at 3.5px 50%,#b24a2d 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 3.5px) 50%,#b24a2d 3px,transparent 3.5px),linear-gradient(var(--linha),var(--linha)) center/calc(100% - 14px) 1px no-repeat}
+.nx-e{display:grid;grid-template-columns:44px minmax(0,1fr);margin-top:30px}.nx-n{font:700 30px/1 var(--serif);font-variant-numeric:lining-nums;color:#b24a2d}
+.nx-t .nx-k{margin:0 0 6px;font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#b24a2d}
+.nx-t h3{margin:0 0 10px;font-size:23px;line-height:1.22}
+.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
+.nx-t .nx-pr{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
 .nx-f{margin:40px 20px 0;padding:16px 0 32px;border-top:1px solid var(--linha);font-size:15px}
 .nx-f summary{padding:10px 0;cursor:pointer}
 .nx-f ul{margin:0 0 8px;padding:0;list-style:none}.nx-f li{padding:8px 0}.nx-f li span{display:block;font-size:14px;color:var(--sub)}
@@ -85,7 +89,7 @@ var CSS_NEWSLETTER = `body{padding-bottom:0}html{scroll-padding-bottom:0}
 @media(min-width:1024px){main#conteudo>.wrap:not(.wide)>*{max-width:none}
 .nx{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0 64px;padding:48px 24px 0}
 .nx-a{position:sticky;top:112px;align-self:start}.nx-c{display:none}
-.nx-m header{padding:18px 32px}.nx-t{padding:28px 32px 32px}.nx-f{margin:56px 24px 0}}`;
+.nx-m header{padding:18px 32px}.nx-t{padding:32px}.nx-e{grid-template-columns:62px minmax(0,1fr)}.nx-n{font-size:40px}.nx-t h3{font-size:25px}.nx-f{margin:56px 24px 0}}`;
 
 function paginaObrigado(k2) {
   let e = encodeURIComponent(
