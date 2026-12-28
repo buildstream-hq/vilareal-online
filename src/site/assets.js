@@ -70,4 +70,29 @@ async function servirFonte(e) {
       });
 }
 
-export { ASSETS, FONTES_WOFF2, servirFonte };
+// Ilustrações das edições (28 dez 2026): ficam em /ilustracoes no repositório e entram no ar ao juntar ao main,
+// sem publicar o Worker. O email e o site usam /assets/edicoes/<nome>.jpg.
+var ILUSTRACOES = "https://cdn.jsdelivr.net/gh/buildstream-hq/vilareal-online@main/ilustracoes";
+
+async function servirIlustracao(nome) {
+  let t = await fetch(`${ILUSTRACOES}/${nome}.jpg`, {
+    cf: {
+      cacheTtlByStatus: { "200-299": 86400, "400-599": 0 },
+      cacheEverything: true,
+    },
+  });
+  return t.ok
+    ? new Response(t.body, {
+        headers: {
+          "content-type": "image/jpeg",
+          "cache-control": "public, max-age=86400",
+          "access-control-allow-origin": "*",
+        },
+      })
+    : new Response("Imagem não encontrada", {
+        status: t.status === 404 ? 404 : 502,
+        headers: { "cache-control": "no-store" },
+      });
+}
+
+export { ASSETS, FONTES_WOFF2, servirFonte, servirIlustracao };

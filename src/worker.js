@@ -2,7 +2,7 @@
 // O módulo principal do Worker é ../seo.js, que envolve este com segurança, cache e SEO.
 import { rotasAdmin } from "./site/admin.js";
 import { ficheiroIcs, natal, paginaAgenda, paginaEvento } from "./site/agenda.js";
-import { ASSETS, FONTES_WOFF2, servirFonte } from "./site/assets.js";
+import { ASSETS, FONTES_WOFF2, servirFonte, servirIlustracao } from "./site/assets.js";
 import { CATEGORIAS_NEGOCIOS, SITE, dbTodas, slugify } from "./site/base.js";
 import { paginaEstudantes } from "./site/estudantes.js";
 import {
@@ -134,6 +134,8 @@ var site = {
       let s = ASSETS[t];
       if (s) return respostaAsset(s[0], s[1], s[2] !== false);
       if (FONTES_WOFF2[t]) return await servirFonte(t);
+      let ilu = /^\/assets\/edicoes\/([a-z0-9-]{1,80})\.jpg$/.exec(t);
+      if (ilu) return await servirIlustracao(ilu[1]);
       if (t === "/favicon.ico") return respostaAsset(LOGO_SVG, "image/svg+xml", false);
       if (t === "/robots.txt")
         return new Response(
