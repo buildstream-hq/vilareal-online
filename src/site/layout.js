@@ -126,7 +126,7 @@ var caixaFonte = (e, o, a = "Confirmado a") => {
 var linkDirecoes = (e, o, a) =>
   e && o
     ? `https://www.google.com/maps/dir/?api=1&destination=${+e},${+o}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((a || "") + ", Vila Real")}`;
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/vila real$/i.test(a || "") ? a : (a || "") + ", Vila Real")}`;
 
 var MAPLIBRE_HEAD =
   '<link rel="stylesheet" href="/assets/maplibre-gl.css"><script defer src="/assets/maplibre-gl.js"><\/script>';

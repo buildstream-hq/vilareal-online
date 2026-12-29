@@ -18,7 +18,7 @@ import { caixaNewsletter, linkDirecoes, miniData, pagina, telLinks } from "./lay
 import { negTodos } from "./negocios.js";
 
 var GUIA_SECCOES = [
-  ["/util/farmacias", "pill", "Farmácias", "Farmácia de serviço e a escala"],
+  ["/util/farmacias", "pill", "Farmácias", "Farmácia de serviço hoje e contactos"],
   ["/util/saude", "hospital", "Saúde e urgências", "Hospital, SNS 24 e emergência"],
   ["/util/autocarros", "bus", "Autocarros", "App UrbVR, horários e bilhetes"],
   ["/util/loja-do-cidadao", "landmark", "Loja do Cidadão", "Morada, horário e serviços"],

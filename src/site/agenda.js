@@ -72,7 +72,8 @@ async function paginaAgenda(env, url, a = "") {
   // Lê todas as categorias para contar quantos eventos tem cada uma; o filtro da categoria é feito a seguir (10 dez 2026).
   p += " ORDER BY inicio, hora LIMIT 400";
   let f = await dbTodas(env, p, ...m);
-  f = f.filter(($) => !evLongo($) || diasAbertos($, s, r));
+  // No fim de semana, uma exposição que só abre de segunda a sexta não conta: tem de abrir no sábado ou no domingo.
+  f = f.filter(($) => !evLongo($) || diasAbertos($, i === "fds" && r > s ? somarDias(r, -1) : s, r));
   let ag = agoraLisboa().min;
   f = f.filter(
     ($) => !($.inicio === t && (!$.fim || $.fim === $.inicio) && $.hora && paraMinutos($.hora) + 150 < ag),
@@ -96,7 +97,7 @@ async function paginaAgenda(env, url, a = "") {
       return q ? "?" + q : "";
     },
     ia = `
-<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">O que há para fazer em Vila Real.</p></section>\n${i === "fds" ? '<section class="sec" style="padding-top:16px" aria-label="Newsletter">' + nlForm("O fim de semana, escolhido por nós", "fds-topo", "fds-topo") + '</section>' : ""}
+<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">O que há para fazer em Vila Real.</p></section>\n
 <section class="sec" style="padding-top:18px" aria-label="Filtros"><div class="chips">
 <a class="chip" href="/agenda/hoje${j({
       g: d,
@@ -116,7 +117,7 @@ async function paginaAgenda(env, url, a = "") {
 ${
   Object.keys(b).length || LG.length
     ? ((MIDN = 0), (MIDF = 0), Object.entries(b))
-        .map(([$, O]) => {
+        .map(([$, O], ix) => {
           let q = new Date($ + "T12:00:00Z");
           return `<section class="sec" style="padding-top:12px"><h2 class="dia"><span class="n">${q.getUTCDate()}</span> <span><span>${DIAS_SEMANA[q.getUTCDay()]}</span> <span class="m">${MESES[q.getUTCMonth()]}${anoDif($) ? " de " + q.getUTCFullYear() : ""}</span></span></h2>${O.map(
             (re) =>
@@ -124,14 +125,14 @@ ${
                 mini: false,
                 semCat: !!c,
               }),
-          ).join("")}</section>${i === "fds" ? "" : midNlSec((MIDN += O.length), f.length)}`;
+          ).join("")}</section>${i === "fds" ? (ix ? "" : fdsNl()) : midNlSec((MIDN += O.length), f.length)}`;
         })
         .join("")
     : '<section class="sec"><p class="empty">Ainda não há eventos publicados para estas datas. Experimente <a href="/agenda">todas as datas</a> ou receba a agenda à quinta-feira.</p></section>'
 }
 ${tambemADecorrer(LG)}
 <section class="sec"><p class="s15">${icone("calendar-plus", 20)} <a href="webcal://vilareal.online/agenda.ics">Subscrever a agenda no seu calendário</a> <span class="sub">(atualiza-se sozinha)</span></p></section>\n<section class="sec"><p class="s15 sub">Falta aqui um evento? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Evento para a agenda")}">Envie-nos por email.</a></p></section>
-${i === "fds" || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter(void 0, "agenda")}`;
+${(i === "fds" && Object.keys(b).length) || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter(void 0, "agenda")}`;
   return pagina({
     title: n,
     desc: "Concertos, feiras, desporto, teatro e festas em Vila Real. A agenda da semana num só sítio.",
@@ -188,9 +189,9 @@ async function paginaEvento(env, o) {
 <div class="back"><a href="/agenda">${icone("chevron-left", 20)}<span>Agenda</span></a></div>
 <section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a) + ctaEvento2(a, "evento-passado") : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
 ${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a></div></div>` : ""}
-${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span></div></div>` : ""}\n</section>\n<section class="sec stack" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
-${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>Comprar bilhetes</span></a>` : ""}<a class="btn${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a><div>${i.btn}${i.menu}</div></section>
-${esg ? ctaEvento2(a, "evento-esgotado") : gz ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
+${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span></div></div>` : ""}\n</section>\n${esg ? ctaEvento2(a, "evento-esgotado") : ""}<section class="sec stack" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
+${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>${a.categoria === "Desporto e ar livre" ? "Inscrever-se" : "Comprar bilhetes"}</span></a>` : ""}<a class="btn${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a><div>${i.btn}${i.menu}</div></section>
+${gz && !esg ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
 ${pas || gz || esg ? "" : ctaEvento2(a)}${mapaMini(a.lat, a.lng, a.local)}
 ${OaEv(a)}
 ${pxHtml(px)}${!pas && r.length ? `<section class="sec"><h2 class="h2" style="margin-bottom:6px">${fds ? "No mesmo fim de semana" : "Também esta semana"}</h2>${r.map((d) => cartaoEvento(d)).join("")}</section>` : ""}
@@ -604,7 +605,9 @@ function horaFicha(a) {
     return '<span class="s15 sub">' + escHtml(a.horario) + "</span>";
   return a.hora
     ? '<span class="s15 sub">Às ' + escHtml(fmtHora(a.hora)) + "</span>"
-    : '<span class="s15 sub">Hora por anunciar</span>';
+    : (a.fim || a.inicio) < dataLisboa()
+      ? ""
+      : '<span class="s15 sub">Hora por anunciar</span>';
 }
 
 function tituloEv(a) {
@@ -747,6 +750,10 @@ async function evGoogle(env, slug) {
     return false;
   }
 }
+
+// Quem procura o fim de semana vê primeiro os eventos; o convite vem depois do primeiro dia.
+var fdsNl = () =>
+  '<section class="sec" style="padding-top:16px" aria-label="Newsletter">' + nlForm("O fim de semana, escolhido por nós", "fds", "fds-meio") + "</section>";
 
 function midNlSec(n, t) {
   if (MIDF || n < 3 || t <= 4) return "";
