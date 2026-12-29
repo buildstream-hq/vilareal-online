@@ -45,7 +45,7 @@ import {
   tagPreco,
   telLinks,
 } from "./layout.js";
-import { ctaTipo, nlForm } from "./newsletter.js";
+import { nlForm } from "./newsletter.js";
 
 async function paginaAgenda(env, url, a = "") {
   let t = dataLisboa(),
@@ -95,7 +95,7 @@ async function paginaAgenda(env, url, a = "") {
       return q ? "?" + q : "";
     },
     ia = `
-<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">O que há para fazer em Vila Real.</p></section>\n${i === "fds" ? '<section class="sec" style="padding-top:16px" aria-label="Newsletter">' + nlForm("Receba a agenda do fim de semana em Vila Real todas as quintas, no seu email", "fds-topo", "fds-topo", 1) + '<p class="s15 sub" style="margin-top:8px">Grátis. Pode sair quando quiser.</p></section>' : ""}
+<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">O que há para fazer em Vila Real.</p></section>\n${i === "fds" ? '<section class="sec" style="padding-top:16px" aria-label="Newsletter">' + nlForm("O fim de semana, escolhido por nós", "fds-topo", "fds-topo") + '</section>' : ""}
 <section class="sec" style="padding-top:18px" aria-label="Filtros"><div class="chips">
 <a class="chip" href="/agenda/hoje${j({
       g: d,
@@ -130,7 +130,7 @@ ${
 }
 ${tambemADecorrer(LG)}
 <section class="sec"><p class="s15">${icone("calendar-plus", 20)} <a href="webcal://vilareal.online/agenda.ics">Subscrever a agenda no seu calendário</a> <span class="sub">(atualiza-se sozinha)</span></p></section>\n<section class="sec"><p class="s15 sub">Falta aqui um evento? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Evento para a agenda")}">Envie-nos por email.</a></p></section>
-${i === "fds" || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter("A agenda do fim de semana, todas as quintas no seu email", "agenda")}`;
+${i === "fds" || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter(void 0, "agenda")}`;
   return pagina({
     title: n,
     desc: "Concertos, feiras, desporto, teatro e festas em Vila Real. A agenda da semana num só sítio.",
@@ -188,7 +188,7 @@ async function paginaEvento(env, o) {
 ${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a></div></div>` : ""}
 ${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span>${!pas && safeUrl(a.bilhetes) ? `<a class="s15 link44" style="font-weight:600" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">Onde comprar bilhetes</a>` : ""}</div></div>` : ""}\n</section>\n<section class="sec stack" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
 ${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>Comprar bilhetes</span></a>` : ""}<a class="btn${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a><div>${i.btn}${i.menu}</div></section>
-${gz ? ctaGoogle(a) : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
+${gz ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
 ${pas || gz ? "" : ctaEvento2(a)}${mapaMini(a.lat, a.lng, a.local)}
 ${OaEv(a)}
 ${pxHtml(px)}${!pas && r.length ? `<section class="sec"><h2 class="h2" style="margin-bottom:6px">${fds ? "No mesmo fim de semana" : "Também esta semana"}</h2>${r.map((d) => cartaoEvento(d)).join("")}</section>` : ""}
@@ -386,13 +386,8 @@ async function natal(env) {
     sh.btn +
     sh.menu +
     '</div></section><section class="sec" style="padding-top:16px" aria-label="Newsletter">' +
-    nlForm(
-      "Receba por email o que muda no programa do Bila Natal e a agenda do fim de semana",
-      "natal-topo",
-      "natal-topo",
-      1,
-    ) +
-    '<p class="s15 sub" style="margin-top:8px">Grátis, às quintas-feiras. Pode sair quando quiser.</p></section>' +
+    nlForm("Acabado o Natal, há Vila Real todas as semanas", "natal-topo", "natal-topo") +
+    "</section>" +
     (mes.length
       ? '<section class="sec"><h2 class="h2">Durante todo o Natal</h2>' + cards(mes) + "</section>"
       : "") +
@@ -423,7 +418,7 @@ async function natal(env) {
       ? cards(resto)
       : '<p class="empty">Ainda não há mais eventos de dezembro publicados. Receba-os à quinta-feira, no seu email.</p>') +
     '<div class="chips mt14"><a class="chip" href="/agenda">Toda a agenda</a><a class="chip" href="/agenda/fim-de-semana">Este fim de semana</a><a class="chip" href="/mapa?ver=eventos">Ver no mapa</a></div></section>' +
-    caixaNewsletter("Receba as mudanças do programa do Bila Natal por email", "natal-fim", "natal-fim");
+    caixaNewsletter(void 0, "natal-fim");
   return pagina({
     title: "Bila Natal 2026: o programa completo",
     desc: "O programa do Bila Natal 2026 em Vila Real, dia a dia: iluminação, presépios, Mercado de Natal, Parada do Pai Natal e Passagem de Ano. Com fonte oficial.",
@@ -524,13 +519,15 @@ function semanaHtml(n, parte) {
       "</div>"
     : "";
   if (parte === "escolhas") return escBloco;
-  if (parte !== "resto") h += escBloco;
+  // «lista» (início, 29 dez 2026): os cinco primeiros, sem escolhas à parte nem exposições.
+  if (parte === "lista") rest = cur.slice(0, 5);
+  else if (parte !== "resto") h += escBloco;
   h += rest.length
     ? rest.map((x) => cartaoEvento(x)).join("")
     : esc.length
       ? ""
       : '<p class="empty mt14">Ainda não há eventos confirmados para os próximos dias. Veja a <a href="/agenda">agenda completa</a>.</p>';
-  if (lg.length)
+  if (parte !== "lista" && lg.length)
     h +=
       '<div class="decorrer mt14"><span class="dec-t">A decorrer</span><ul>' +
       lg
@@ -713,12 +710,12 @@ async function ficheiroIcs(env, o) {
   });
 }
 
-function ctaEvento2(a) {
-  var c = ctaTipo(a);
+// Quem chega do Google quer este evento; o convite é para o próximo.
+function ctaEvento2(a, origem = "evento") {
   return (
-    '<section class="sec" style="padding-top:20px">' +
-    nlForm(c[1], "ev-topo", "evento-depois-" + c[0], 1) +
-    '<p class="s15 sub" style="margin-top:8px">Grátis. Recebe também a agenda de Vila Real todas as quintas-feiras. Pode sair quando quiser.</p></section>'
+    '<section class="sec" style="padding-top:20px" aria-label="Newsletter">' +
+    nlForm(/esgotad/i.test(a.preco || "") ? "Este esgotou. Saiba do próximo a tempo" : "Saiba do próximo a tempo", "ev-topo", origem) +
+    "</section>"
   );
 }
 
@@ -747,26 +744,13 @@ async function evGoogle(env, slug) {
   }
 }
 
-function ctaGoogle(a) {
-  var c = ctaTipo(a),
-    t =
-      c[0] === "concertos" && /esgotad/i.test(a.preco || "")
-        ? "Bilhetes esgotados. Receba os próximos grandes concertos em Vila Real e quando abrem os bilhetes"
-        : c[1];
-  return (
-    '<section class="sec" style="padding-top:20px" aria-label="Newsletter">' +
-    nlForm(t, "ev-g", "evento-google-" + c[0], 1) +
-    '<p class="s15 sub" style="margin-top:8px">Grátis. Recebe também a agenda de Vila Real todas as quintas-feiras. Pode sair quando quiser.</p></section>'
-  );
-}
-
 function midNlSec(n, t) {
   if (MIDF || n < 3 || t <= 4) return "";
   MIDF = 1;
   return (
     '<section class="sec" style="padding-top:12px">' +
     nlForm(
-      "Grátis: a agenda do fim de semana em Vila Real, todas as quintas no seu email",
+      "É muito para ler? Escolhemos três por semana",
       "agm",
       "agenda-meio",
     ) +

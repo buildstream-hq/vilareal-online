@@ -3,20 +3,11 @@
 import { DIAS_CURTOS, MESES_CURTOS, SITE, dataComAno, escHtml, hostOf, safeUrl } from "./base.js";
 import { LOGO_MARCA, icone } from "./icones.js";
 
-var SEPARADORES = [
-  ["/", "house", "Início", "inicio"],
-  ["/agenda", "calendar-days", "Agenda", "agenda"],
-  ["/util", "info", "Guia útil", "util"],
-  ["/negocios", "store", "Negócios", "negocios"],
-  ["/mapa", "map", "Mapa", "mapa"],
-];
-
+// Menu curto (29 dez 2026): só o que serve a newsletter. Negócios, mapa e estudantes ficam em /menu e no rodapé.
 var TOPNAV = [
   ["/agenda", "Agenda", "agenda"],
+  ["/#edicoes", "Edições", "edicoes"],
   ["/util", "Guia útil", "util"],
-  ["/negocios", "Negócios", "negocios"],
-  ["/mapa", "Mapa", "mapa"],
-  ["/estudantes", "Estudantes", "estudantes"],
 ];
 
 function pagina({
@@ -32,8 +23,8 @@ function pagina({
   close: h = false,
   beacon: d = "",
 }) {
-  let p = e ? `${e} — Vila Real Online` : "Vila Real Online — Vila Real, num só sítio",
-    m = o || "Agenda, guia útil, negócios e vida de estudante em Vila Real. Grátis, todas as semanas.",
+  let p = e ? `${e} — Vila Real Online` : "Vila Real Online: o que vale a pena fazer em Vila Real",
+    m = o || "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
     f = SITE + a,
     b = r.image || `${SITE}/assets/og.png`;
   return `<!DOCTYPE html><html lang="pt-PT"${turnstileSiteKey ? ` data-ts="${escHtml(turnstileSiteKey)}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -45,16 +36,15 @@ function pagina({
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/lora-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/playfair-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
-${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav><form class="top-search" action="/pesquisa" method="get" role="search">${icone("search", 18)}<input type="search" name="q" placeholder="Pesquisar" aria-label="Pesquisar no site" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form><a class="top-nl" href="/newsletter">Newsletter</a>`}
-${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn m" href="/pesquisa" aria-label="Pesquisar">${icone("search", 22)}</a><a class="menu-btn" href="/menu">${icone("menu", 20)}<span>Menu</span></a></div>`}</div></header>
+${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav>`}
+${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}</a><a class="top-nl" href="/newsletter">Receber</a></div>`}</div></header>
 <main id="conteudo"><div class="${a === "/mapa" || a === "/" ? "" : "wrap" + (largo(a) ? " wide" : "")}">${s}</div></main>
 ${a === "/mapa" || c ? "" : rodape()}
-${c ? "" : `<nav class="tabs" aria-label="Navegação principal"><div class="wrap">${SEPARADORES.map(([L, j, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${icone(j)}<span>${ia}</span></a>`).join("")}</div></nav>`}
 <script defer src="/assets/app.js?v=${VERSAO_ASSETS}"><\/script>${waToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${waToken}"}'><\/script>` : ""}
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "28";
+var VERSAO_ASSETS = "29";
 
 var waToken = "";
 
@@ -69,23 +59,18 @@ function definirTurnstileSiteKey(v) {
 }
 
 function rodape() {
-  return `<footer class="foot"><div class="wrap"><div class="slogan">${LOGO_MARCA}<span>Vila Real, num só sítio.</span></div>\n<div class="grid">${[
+  return `<footer class="foot"><div class="wrap"><div class="slogan">${LOGO_MARCA}<span>Todas as quintas, o que vale a pena fazer em Vila Real.</span></div>\n<div class="grid">${[
     ["/agenda", "Agenda"],
+    ["/newsletter", "Newsletter"],
     ["/util", "Guia útil"],
     ["/negocios", "Negócios"],
-    ["/mapa", "Mapa"],
     ["/estudantes", "Estudantes"],
-    ["/newsletter", "Newsletter"],
-    ["/negocios/adicionar", "Adicionar negócio"],
     ["/sobre", "Sobre e contacto"],
-    ["/perguntas-frequentes", "Perguntas frequentes"],
-    ["/pesquisa", "Pesquisar"],
-    ["/util/contactos", "Contactos úteis"],
   ]
     .map(([o, a]) => `<a href="${o}">${a}</a>`)
     .join(
       "",
-    )}</div>\n<div class="legal"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a></div>\n<a href="https://www.google.com/preferences/favorites?q=vilareal.online" rel="noopener">Adicionar o Vila Real Online aos favoritos do Google</a>\n<p>Este site não usa cookies de publicidade.<br>© ${new Date().getFullYear()} Vila Real Online</p></div></footer>`;
+    )}</div>\n<div class="legal"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a></div>\n<p>Este site não usa cookies de publicidade.<br>© ${new Date().getFullYear()} Vila Real Online</p></div></footer>`;
 }
 
 var tagExemplo = (e) => (e ? '<span class="tag ex">Exemplo</span>' : "");
@@ -97,16 +82,15 @@ var tagPreco = (e) =>
       : `<span class="tag">${escHtml(e)}</span>`
     : "";
 
-function caixaNewsletter(
-  e = "O fim de semana em Vila Real, todas as quintas no seu email",
-  o = "nl",
-  a = "",
-) {
-  return `<section class="nl" aria-label="Newsletter"><div class="wrap">
-<h2>${escHtml(e)}</h2><p style="font-size:16px">Grátis. Pode sair quando quiser.</p>\n<form method="post" action="/subscrever${a || o ? "?f=" + encodeURIComponent(a || o) : ""}" data-sub class="stack" style="gap:14px">
-<div class="f"><label for="${o}-email">O seu email</label><input class="inp" id="${o}-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"></div>
-<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="check" for="${o}-ok"><input id="${o}-ok" type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn p" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="s15"><a href="/newsletter/ultima">Veja a última edição</a></p></form></div></section>`;
+// O único formulário de inscrição do site (29 dez 2026): um campo e um botão. O consentimento é a frase junto ao botão,
+// aprovada em /newsletter a 28 dez 2026; o texto guardado em consent_text é o mesmo.
+// O botão tem de ser filho direto do formulário: o app.js põe a verificação antirrobô imediatamente antes dele.
+function formNewsletter(id, origem) {
+  return `<form class="nf" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nf-s">Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique. <a href="/privacidade">Política de privacidade</a></p></form>`;
+}
+
+function caixaNewsletter(e = "Todas as quintas, o que vale a pena fazer em Vila Real", o = "nl", a = "") {
+  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra. <a href="/newsletter/ultima">Leia a última edição</a>.</p>${formNewsletter(o, a || o)}</div></section>`;
 }
 
 var newsletterCurta = (e = "A agenda de Vila Real, às quintas no seu email") =>
@@ -229,6 +213,7 @@ export {
   definirTurnstileSiteKey,
   definirWaToken,
   etiquetaAberto,
+  formNewsletter,
   linkDirecoes,
   mapaMini,
   miniData,

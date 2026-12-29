@@ -1,148 +1,73 @@
-// Página de Início e previsão do tempo do IPMA.
+// Página de Início (29 dez 2026): a porta da newsletter. Uma promessa, um campo, a última edição e a agenda da semana.
+// O diretório, o mapa, os estudantes e os mosaicos do guia saíram daqui; continuam no menu e nos mesmos endereços.
 import { semanaEv, semanaHtml } from "./agenda.js";
-import {
-  DIAS_SEMANA,
-  MESES,
-  dataLisboa,
-  dbTodas,
-  escHtml,
-  filtroPublicado,
-  maiuscula,
-} from "./base.js";
+import { dataComAno, dataLisboa, dbTodas, escHtml, filtroPublicado } from "./base.js";
 import { icone } from "./icones.js";
-import { pagina } from "./layout.js";
-import { cartaoNegocio, negTodos } from "./negocios.js";
-import { avisosHome } from "./util.js";
+import { formNewsletter, pagina } from "./layout.js";
+import { avisosAlerta, farmaciaLinha } from "./util.js";
 
-var TEMPO_IPMA = {
-  1: "céu limpo",
-  2: "pouco nublado",
-  3: "parcialmente nublado",
-  4: "muito nublado",
-  5: "nuvens altas",
-  6: "aguaceiros",
-  7: "aguaceiros fracos",
-  8: "aguaceiros fortes",
-  9: "chuva",
-  10: "chuva fraca",
-  11: "chuva forte",
-  12: "períodos de chuva",
-  13: "períodos de chuva fraca",
-  14: "períodos de chuva forte",
-  15: "chuvisco",
-  16: "neblina",
-  17: "nevoeiro",
-  18: "neve",
-  19: "trovoada",
-  20: "aguaceiros e trovoada",
-  21: "granizo",
-  22: "geada",
-  23: "chuva e trovoada",
-  24: "nebulosidade convectiva",
-  25: "períodos de muito nublado",
-  26: "nevoeiro",
-  27: "nublado",
-  28: "aguaceiros de neve",
-  29: "chuva e neve",
-  30: "chuva e neve",
-};
-
-async function previsaoTempo(e) {
-  try {
-    let o = await fetch("https://api.ipma.pt/open-data/forecast/meteorology/cities/daily/1171400.json", {
-      cf: {
-        cacheTtl: 1800,
-        cacheEverything: true,
-      },
-    });
-    if (!o.ok) return null;
-    let a = await o.json(),
-      t = (a.data || []).find((n) => n.forecastDate === e) || (a.data || [])[0];
-    if (!t) return null;
-    let s = +t.idWeatherType,
-      r =
-        s <= 1
-          ? "sun"
-          : s <= 3
-            ? "cloud-sun"
-            : s <= 5 || s === 25 || s === 27
-              ? "cloud"
-              : s === 16 || s === 17 || s === 26
-                ? "cloud-fog"
-                : s === 18 || s >= 28 || s === 22
-                  ? "snowflake"
-                  : s === 19 || s === 20 || s === 23
-                    ? "cloud-lightning"
-                    : s === 7 || s === 10 || s === 13 || s === 15
-                      ? "cloud-drizzle"
-                      : "cloud-rain";
-    return {
-      min: Math.round(+t.tMin),
-      max: Math.round(+t.tMax),
-      txt: TEMPO_IPMA[s] || "",
-      icon: r,
-    };
-  } catch {
-    return null;
-  }
+// A capa da edição tira-se do próprio email: a primeira ilustração e o texto de antevisão. Não há nada para preencher à mão.
+function capaEdicao(html) {
+  let h = String(html || ""),
+    img = /<img[^>]*\ssrc="https:\/\/vilareal\.online(\/assets\/edicoes\/[a-z0-9-]+\.jpg)"[^>]*>/i.exec(h),
+    alt = img && /\salt="([^"]*)"/i.exec(img[0]),
+    prev = /<div style="display:\s*none[^"]*">([^<]{10,240})/i.exec(h);
+  return { img: img ? img[1] : "", alt: alt ? alt[1] : "", previa: prev ? prev[1].trim() : "" };
 }
 
+function capa(e) {
+  if (!e) return "";
+  let c = capaEdicao(e.html);
+  return `<section class="sec hm-ed"><h2 class="h2">A última edição</h2>
+<a class="hm-capa" href="/newsletter/${escHtml(e.data)}">${c.img ? `<img src="${escHtml(c.img)}" alt="${c.alt}" width="1040" height="693">` : ""}<span class="hm-t"><span class="ev-cat">${escHtml(dataComAno(e.data))}</span><span class="hm-n">${escHtml(e.titulo)}</span>${c.previa ? `<span>${c.previa}</span>` : ""}<span class="hm-ler">Ler a edição</span></span></a></section>`;
+}
+
+var anteriores = (eds) =>
+  eds.length
+    ? `<h2 class="h2">Edições anteriores</h2><ul class="hm-ant">${eds.map((e) => `<li><a href="/newsletter/${escHtml(e.data)}">${escHtml(e.titulo)}</a><span class="sub">${escHtml(dataComAno(e.data))}</span></li>`).join("")}</ul>`
+    : "";
+
 async function paginaInicio(env) {
-  let o = dataLisboa(),
-    a = new Date(o + "T12:00:00Z"),
-    // A segunda caixa de email (a meio da página) saiu a 10 dez 2026: fica só a do topo.
-    // Cartão da data saiu do topo a 10 dez 2026: o título passa a ser o fim de semana.
-    // Farmácia, 112 e SNS 24 saíram do topo a 10 dez 2026: estão no Guia útil; o início fica focado na agenda.
-    [t, r, n, i] = await Promise.all([
-      previsaoTempo(o),
+  let hj = dataLisboa(),
+    [avisos, eventos, edicoes, farmacia] = await Promise.all([
       dbTodas(
         env,
         `SELECT * FROM avisos WHERE ${filtroPublicado("avisos")} AND (fim IS NULL OR fim>=?1) ORDER BY (tipo='agua') DESC, inicio LIMIT 20`,
-        o,
+        hj,
       ),
-      semanaEv(env, o),
-      negTodos(env).then((L) =>
-        L.filter((b) => (b.novidade && b.novidade !== "") || b.destaque == 1)
-          .sort((a, b) => b.destaque - a.destaque || b.id - a.id)
-          .slice(0, 2),
-      ),
-    ]),
-    // Avisos com alerta (cortes) ficam no topo; a linha «sem cortes» desce para depois da agenda (10 dez 2026).
-    avH = avisosHome(r),
-    avOk = avH.includes('class="ok-line"'),
-    // Frase de confiança junto ao botão: eventos verificados na fonte nos próximos 7 dias (10 dez 2026).
-    nConf = n.filter((x) => x.exemplo == 0 && x.verificado == 1 && x.fonte_url).length,
-    c = `
-<section class="nl-topo" aria-labelledby="nt-h"><style>.nl-topo{max-width:1120px;margin:24px auto 0;padding:0 20px}.nl-topo form{margin-top:14px}.nl-topo form{background:#fff;border:1px solid var(--linha);box-shadow:var(--sh-xs);border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:12px}.nl-topo .t{margin:0;font-size:17px;line-height:1.4}.nl-topo .row{display:flex;gap:8px;flex-wrap:wrap}.nl-topo .row .inp{flex:1 1 220px;min-width:0;height:52px}.nl-topo .row .btn{width:auto;flex:0 0 auto}.nl-topo .msg:empty{display:none}.nl-topo .conf{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;color:var(--vinha-e)}@media(min-width:900px){.nl-topo{padding:0 24px}.nl-topo form{padding:20px 24px}.nl-topo form>.btn{width:auto;align-self:flex-start;padding:0 28px}}.nl-topo .hoje{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:15px;color:var(--sub)}.nl-topo .hoje a{color:var(--sub)}.nl-topo .tp{display:inline-flex;align-items:center;gap:6px}@media print{.nl-topo{display:none}}</style><h1 class="h1 hoje-h" id="nt-h">O que fazer em Vila Real este fim de semana</h1>
-<p class="hoje"><span>${maiuscula(DIAS_SEMANA[a.getUTCDay()])}, ${a.getUTCDate()} de ${MESES[a.getUTCMonth()]}<span class="sr">. </span></span>${t ? `<span class="tp">${icone(t.icon, 20)}<span>${t.min}° a ${t.max}°, ${escHtml(t.txt)} (<a href="https://www.ipma.pt/pt/otempo/prev.localidade.hora/#Vila%20Real&Vila%20Real" rel="noopener">IPMA</a>)</span></span>` : ""}</p>
-${semanaHtml(n, "escolhas")}
-<form method="post" action="/subscrever?f=inicio-topo" data-sub>\n<p class="t"><b>Receba estas escolhas todas as quintas.</b> Grátis. Pode sair quando quiser.</p>\n<div class="row"><label class="sr" for="nt-email">O seu email</label><input class="inp" id="nt-email" type="email" name="email" required autocomplete="email" placeholder="O seu email"></div>\n<input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true">\n<label class="check" for="nt-ok"><input id="nt-ok" type="checkbox" name="consent" value="1" required><span>Aceito receber emails do Vila Real Online (agenda, avisos e novidades). <a href="/privacidade">Política de privacidade</a></span></label>\n<button class="btn" type="submit">Quero receber</button>\n${nConf >= 5 ? `<p class="conf">${icone("check", 18)}<span>${nConf} eventos confirmados na fonte esta semana</span></p>` : ""}\n<p class="msg" role="status"></p></form></section>\n<div class="home-grid">\n<div class="home-a">\n${avOk ? "" : avH}\n<section class="sec"><h2 class="h2">Esta semana em Vila Real</h2>\n<div class="chips mt14"><a class="chip" href="/agenda/hoje">Hoje</a><a class="chip" href="/agenda/amanha">Amanhã</a><a class="chip" href="/agenda/fim-de-semana">Fim de semana</a></div>\n<div class="mt6">${semanaHtml(n, "resto")}</div>
-<a class="btn o mt16" href="/agenda">Ver a agenda completa</a></section>
-${avOk ? avH : ""}<div class="nl-curta" style="margin-top:16px"><span class="grow" style="font-weight:700;line-height:1.35">Natal em Vila Real 2026: Mercado de Natal, Bila Natal e a agenda de dezembro</span><a class="btn" href="/natal">Ver</a></div>
-</div>
-<div class="home-b">\n<section class="sec stack" style="gap:14px"><h2 class="h2">Guia útil</h2><div class="tiles">\n${[
-      ["/util/farmacias", "pill", "Farmácias de serviço"],
-      ["/util/saude", "hospital", "Saúde e urgências"],
-      ["/util/autocarros", "bus", "Autocarros"],
-      ["/util/loja-do-cidadao", "landmark", "Loja do Cidadão"],
-      ["/util/avisos", "triangle-alert", "Cortes e avisos"],
-      ["/util/contactos", "phone", "Contactos úteis"],
-    ]
-      .map(([h, d, p]) => `<a class="tile" href="${h}">${icone(d, 26)}<span>${p}</span></a>`)
-      .join("")}
-</div></section>
-${i.length ? `<section class="sec stack" style="gap:14px"><h2 class="h2">Novidades nos negócios</h2><div class="stack">${i.map(cartaoNegocio).join("")}</div><a class="btn o" href="/negocios">Ver todos os negócios</a></section>` : ""}
-<section class="sec stack">
-<a class="link-card" href="/estudantes"><span class="ibox v lg">${icone("graduation-cap")}</span><span class="grow"><span class="b17">Estudantes<span class="sr">. </span></span><span class="s15 sub">Guia de chegada à UTAD</span></span>${icone("chevron-right", 20, "chev")}</a>
-<a class="link-card" href="/negocios"><span class="ibox v lg">${icone("store")}</span><span class="grow"><span class="b17">Negócios de Vila Real<span class="sr">. </span></span><span class="s15 sub">Diretório com morada, telefone e mapa</span></span>${icone("chevron-right", 20, "chev")}</a>
-<a class="link-card" href="/negocios/adicionar"><span class="ibox v lg">${icone("plus")}</span><span class="grow"><span class="b17">Tem um negócio?<span class="sr">. </span></span><span class="s15 sub">Adicione-o gratuitamente ao diretório</span></span>${icone("chevron-right", 20, "chev")}</a>
-</section></div>
-</div>`;
+      semanaEv(env, hj),
+      dbTodas(env, "SELECT data, titulo, html FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 4"),
+      farmaciaLinha(env),
+    ]);
   return pagina({
     path: "/",
     tab: "inicio",
-    body: c,
+    head: `<style>${CSS_INICIO}</style>`,
+    body: `<div class="hm"><section class="hm-topo"><h1 class="h1">Todas as quintas, o que vale a pena fazer em Vila Real</h1>
+<p class="hm-l">Um email com três escolhas para a semana e uma história da terra. Diz a que horas, quanto custa e se dá para levar os miúdos.</p>
+${formNewsletter("inicio", "inicio-topo")}</section>
+${capa(edicoes[0])}
+<section class="sec hm-ag"><h2 class="h2">Esta semana em Vila Real</h2>${semanaHtml(eventos, "lista")}<a class="btn o mt16" href="/agenda">Ver a agenda completa</a></section>
+<section class="sec hm-la" id="edicoes">${anteriores(edicoes.slice(1))}<div class="hm-dia">${farmacia}${avisosAlerta(avisos)}</div></section></div>`,
   });
 }
+
+var CSS_INICIO = `.hm{max-width:1120px;margin:0 auto}
+.hm-topo{padding:28px 20px 4px}.hm-topo .h1{text-wrap:balance}
+.hm-l{margin-top:12px;font-size:18px;line-height:1.5}
+.hm-capa{display:block;margin-top:14px;overflow:hidden;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff;box-shadow:var(--sh-xs);color:var(--granito);text-decoration:none}
+.hm-capa:hover{color:var(--granito);border-color:var(--vinho)}
+.hm-capa img{display:block;width:100%;height:auto}
+.hm-t{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
+.hm-n{font:700 23px/1.22 var(--serif)}
+.hm-ler{margin-top:4px;font-weight:700;color:#b24a2d}
+.hm-ant{margin:8px 0 0;padding:0;list-style:none}
+.hm-ant li{display:flex;flex-direction:column;padding:10px 0;border-bottom:1px solid var(--linha)}
+.hm-ant a{font-weight:600;text-decoration:none}.hm-ant a:hover{text-decoration:underline}.hm-ant .sub{font-size:14px}
+.hm-dia{margin-top:20px;font-size:15px;line-height:1.5}.hm-dia p{padding:10px 0;border-top:1px solid var(--linha)}
+@media(min-width:1024px){.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;padding:24px 24px 0}
+.hm .sec,.hm-topo{padding-left:0;padding-right:0}
+.hm-topo{padding-top:0}.hm-topo .h1{font-size:44px;line-height:1.1}.hm-l{font-size:19px}
+.hm-ag,.hm-la{padding-top:48px}.hm-topo{align-self:center}}`;
 
 export { paginaInicio };
