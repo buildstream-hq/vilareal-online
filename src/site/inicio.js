@@ -4,6 +4,7 @@ import { semanaEv, semanaHtml } from "./agenda.js";
 import { dataComAno, dataLisboa, dbTodas, escHtml, filtroPublicado } from "./base.js";
 import { icone } from "./icones.js";
 import { formNewsletter, pagina } from "./layout.js";
+import { nlForm, proximaQuinta } from "./newsletter.js";
 import { avisosAlerta, farmaciaLinha } from "./util.js";
 
 // A capa da edição tira-se do próprio email: a primeira ilustração e o texto de antevisão. Não há nada para preencher à mão.
@@ -45,10 +46,10 @@ async function paginaInicio(env) {
     head: `<style>${CSS_INICIO}</style>`,
     body: `<div class="hm"><section class="hm-topo"><h1 class="h1">Todas as quintas, o que vale a pena fazer em Vila Real</h1>
 <p class="hm-l">Um email com três escolhas para a semana e uma história da terra. Diz a que horas, quanto custa e se dá para levar os miúdos.</p>
-${formNewsletter("inicio", "inicio-topo")}</section>
+${formNewsletter("inicio", "inicio-topo")}<p class="nf-s">A próxima edição sai na ${escHtml(proximaQuinta())}, às 8h00.</p></section>
 ${capa(edicoes[0])}
 <section class="sec hm-ag"><h2 class="h2">Esta semana em Vila Real</h2>${semanaHtml(eventos, "lista")}<a class="btn o mt16" href="/agenda">Ver a agenda completa</a></section>
-<section class="sec hm-la" id="edicoes">${anteriores(edicoes.slice(1))}<div class="hm-dia">${farmacia}${avisosAlerta(avisos)}</div></section></div>`,
+<section class="sec hm-la" id="edicoes">${anteriores(edicoes.slice(1))}<div class="hm-dia">${farmacia}${avisosAlerta(avisos)}</div><div class="hm-fim">${nlForm("Quer a próxima?", "inicio-fim", "inicio-fim")}</div></section></div>`,
   });
 }
 
@@ -64,7 +65,7 @@ var CSS_INICIO = `.hm{max-width:1120px;margin:0 auto}
 .hm-ant{margin:8px 0 0;padding:0;list-style:none}
 .hm-ant li{display:flex;flex-direction:column;padding:10px 0;border-bottom:1px solid var(--linha)}
 .hm-ant a{font-weight:600;text-decoration:none}.hm-ant a:hover{text-decoration:underline}.hm-ant .sub{font-size:14px}
-.hm-dia{margin-top:20px;font-size:15px;line-height:1.5}.hm-dia p{padding:10px 0;border-top:1px solid var(--linha)}
+.hm-dia{margin-top:20px;font-size:15px;line-height:1.5}.hm-fim{margin-top:24px}.hm-dia p{padding:10px 0;border-top:1px solid var(--linha)}
 @media(min-width:1024px){.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 64px;padding:24px 24px 0}
 .hm .sec,.hm-topo{padding-left:0;padding-right:0}
 .hm-topo{padding-top:0}.hm-topo .h1{font-size:44px;line-height:1.1}.hm-l{font-size:19px}

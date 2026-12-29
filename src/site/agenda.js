@@ -36,6 +36,7 @@ import { icone } from "./icones.js";
 import {
   caixaFonte,
   caixaNewsletter,
+  eGratis,
   linkDirecoes,
   mapaMini,
   miniData,
@@ -76,7 +77,7 @@ async function paginaAgenda(env, url, a = "") {
   f = f.filter(
     ($) => !($.inicio === t && (!$.fim || $.fim === $.inicio) && $.hora && paraMinutos($.hora) + 150 < ag),
   );
-  d && (f = f.filter(($) => /gr[aá]t|livre/i.test($.preco || "")));
+  d && (f = f.filter(($) => eGratis($.preco)));
   let NC = {};
   for (let $ of f) NC[$.categoria] = (NC[$.categoria] || 0) + 1;
   c && (f = f.filter(($) => $.categoria === c));
@@ -106,7 +107,7 @@ async function paginaAgenda(env, url, a = "") {
         g: d,
       },
     )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda">Todas as datas</a>' : ""}</div>
-<form method="get" action="${L}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:14px">
+<form method="get" action="${L}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:14px">${d ? '<input type="hidden" name="gratis" value="1">' : ""}
 <div class="f grow" style="min-width:210px"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
 <a class="chip" style="height:48px" href="${L}${j({
       cat: c,
@@ -145,6 +146,7 @@ async function paginaEvento(env, o) {
   if (!a) return null;
   let pas = (a.fim || a.inicio) < dataLisboa(),
     gz = !pas && (await evGoogle(env, a.slug)),
+    esg = !pas && /esgotad/i.test(a.preco || ""),
     ref = a.inicio < dataLisboa() ? dataLisboa() : a.inicio,
     dw = numDiaSemana(ref),
     fds = dw === 5 || dw === 6 || dw === 0,
@@ -184,15 +186,14 @@ async function paginaEvento(env, o) {
     },
     h = `
 <div class="back"><a href="/agenda">${icone("chevron-left", 20)}<span>Agenda</span></a></div>
-<section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a) : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
+<section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a) + ctaEvento2(a, "evento-passado") : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
 ${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a></div></div>` : ""}
-${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span>${!pas && safeUrl(a.bilhetes) ? `<a class="s15 link44" style="font-weight:600" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">Onde comprar bilhetes</a>` : ""}</div></div>` : ""}\n</section>\n<section class="sec stack" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
+${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span></div></div>` : ""}\n</section>\n<section class="sec stack" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
 ${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>Comprar bilhetes</span></a>` : ""}<a class="btn${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a><div>${i.btn}${i.menu}</div></section>
-${gz ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
-${pas || gz ? "" : ctaEvento2(a)}${mapaMini(a.lat, a.lng, a.local)}
+${esg ? ctaEvento2(a, "evento-esgotado") : gz ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
+${pas || gz || esg ? "" : ctaEvento2(a)}${mapaMini(a.lat, a.lng, a.local)}
 ${OaEv(a)}
 ${pxHtml(px)}${!pas && r.length ? `<section class="sec"><h2 class="h2" style="margin-bottom:6px">${fds ? "No mesmo fim de semana" : "Também esta semana"}</h2>${r.map((d) => cartaoEvento(d)).join("")}</section>` : ""}
-${pas ? caixaNewsletter(void 0, "evento-passado") : ""}
 <script type="application/ld+json">${JSON.stringify(c).replace(/</g, "\\u003c")}<\/script>`;
   return pagina({
     title: tituloEv(a),
@@ -275,7 +276,7 @@ function jsonLdEvento(a, n) {
   if (a.preco) {
     var p = String(a.preco),
       v = null;
-    if (/gr[aá]t|livre/i.test(p)) v = "0";
+    if (eGratis(p)) v = "0";
     else {
       var m = p.match(/(\d+(?:[.,]\d+)?)\s*€/);
       if (m) v = m[1].replace(",", ".");
@@ -598,6 +599,9 @@ function horaFicha(a) {
       ? '<span class="s15 sub">' + escHtml(maiuscula(hr)) + "</span>"
       : '<span class="s15 sub">Horário na página da fonte</span>';
   }
+  // Em eventos de dois ou três dias, o campo «horario» traz as sessões por extenso («22/1 às 21h00; 23/1 às 17h30»).
+  if (a.fim && a.fim !== a.inicio && /\dh\d/.test(a.horario || "") && a.horario[0] !== "[")
+    return '<span class="s15 sub">' + escHtml(a.horario) + "</span>";
   return a.hora
     ? '<span class="s15 sub">Às ' + escHtml(fmtHora(a.hora)) + "</span>"
     : '<span class="s15 sub">Hora por anunciar</span>';
@@ -714,7 +718,7 @@ async function ficheiroIcs(env, o) {
 function ctaEvento2(a, origem = "evento") {
   return (
     '<section class="sec" style="padding-top:20px" aria-label="Newsletter">' +
-    nlForm(/esgotad/i.test(a.preco || "") ? "Este esgotou. Saiba do próximo a tempo" : "Saiba do próximo a tempo", "ev-topo", origem) +
+    nlForm(origem === "evento-esgotado" ? "Este esgotou. Saiba do próximo a tempo" : "Saiba do próximo a tempo", "ev-topo", origem) +
     "</section>"
   );
 }

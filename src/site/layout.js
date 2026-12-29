@@ -7,7 +7,6 @@ import { LOGO_MARCA, icone } from "./icones.js";
 var TOPNAV = [
   ["/agenda", "Agenda", "agenda"],
   ["/#edicoes", "Edições", "edicoes"],
-  ["/util", "Guia útil", "util"],
 ];
 
 function pagina({
@@ -75,11 +74,14 @@ function rodape() {
 
 var tagExemplo = (e) => (e ? '<span class="tag ex">Exemplo</span>' : "");
 
+// «Desde 7 € (caminhada grátis até aos 12 anos)» não é um evento grátis: havendo um valor em euros, mostra-se o preço.
+var eGratis = (e) => /gr[a\u00e1]t|livre|^0\s*\u20ac?$/i.test(e || "") && !/[1-9]\d*(?:[.,]\d+)?\s*\u20ac/.test(e);
+
 var tagPreco = (e) =>
   e
-    ? /gr[a\u00e1]t|livre|^0\s*\u20ac?$/i.test(e)
+    ? eGratis(e)
       ? '<span class="tag g">Grátis</span>'
-      : `<span class="tag">${escHtml(e)}</span>`
+      : `<span class="tag">${escHtml(String(e).replace(/^(desde [^(]+?)\s*\(.*$/i, "$1"))}</span>`
     : "";
 
 // O único formulário de inscrição do site (29 dez 2026): um campo e um botão. O consentimento é a frase junto ao botão,
@@ -90,7 +92,7 @@ function formNewsletter(id, origem) {
 }
 
 function caixaNewsletter(e = "Todas as quintas, o que vale a pena fazer em Vila Real", o = "nl", a = "") {
-  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra. <a href="/newsletter/ultima">Leia a última edição</a>.</p>${formNewsletter(o, a || o)}</div></section>`;
+  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra, sem política, crime nem polémicas. <a href="/newsletter/ultima">Leia a última edição</a>.</p>${formNewsletter(o, a || o)}</div></section>`;
 }
 
 var newsletterCurta = (e = "A agenda de Vila Real, às quintas no seu email") =>
@@ -206,6 +208,7 @@ function largo(p) {
 
 export {
   ICONE_CATEGORIA,
+  eGratis,
   MAPLIBRE_HEAD,
   VERSAO_ASSETS,
   caixaFonte,

@@ -18,12 +18,16 @@ import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
 import { caixaNewsletter, formNewsletter, pagina } from "./layout.js";
 
+// O site não carrega letras de fora: a edição usa a Playfair do próprio site.
+var LETRA_EDICAO =
+  '<style>@font-face{font-family:"Playfair Display";font-weight:700;src:url(/assets/playfair-700.woff2) format("woff2")}</style>';
+
 async function paginaNewsletter(env, o = "") {
   if (o) {
     let s = await dbPrimeira(env, "SELECT * FROM edicoes WHERE data=?1 AND publicado=1", o);
     if (!s) return null;
     let r = `<div class="back"><a href="/newsletter">${icone("chevron-left", 20)}<span>Newsletter</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p></section>
-<section class="sec"><iframe title="${escHtml(s.titulo)}" sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff"></iframe></section>${caixaNewsletter(void 0, "edicao")}`;
+<section class="sec"><iframe title="${escHtml(s.titulo)}" data-edicao sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter").replace(/<link[^>]*fonts\.googleapis[^>]*>/gi, "").replace(/<\/head>/i, LETRA_EDICAO + "</head>"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff"></iframe></section>${caixaNewsletter("Quer a próxima?", "edicao")}`;
     return pagina({
       title: s.titulo,
       path: `/newsletter/${s.data}`,
@@ -565,4 +569,5 @@ export {
   perfilGet,
   perfilPost,
   posConfirm,
+  proximaQuinta,
 };
