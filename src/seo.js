@@ -14,8 +14,9 @@ const IG = "https://www.instagram.com/vilareal.online/";
 
 // Títulos e descrições por página (só afirmações que o conteúdo da página cumpre)
 const META = {
+  // O nome vem primeiro no título: é por ele que nos procuram e há uma associação homónima (30 dez 2026).
   "/": [
-    "O que vale a pena fazer em Vila Real, todas as quintas",
+    "Vila Real Online: newsletter grátis e agenda da semana",
     "A newsletter gratuita do concelho de Vila Real: três escolhas para a semana, com hora, sítio e preço, e uma história da terra. Veja também a agenda completa.",
   ],
   "/agenda": [
@@ -82,6 +83,10 @@ const META = {
     "Bila Natal 2026 em Vila Real: o programa, dia a dia",
     "O programa do Bila Natal 2026 em Vila Real, dia a dia: iluminação, presépios, Mercado de Natal, Parada do Pai Natal e Passagem de Ano, com fonte oficial. Receba as mudanças por email.",
   ],
+  "/sobre": [
+    "Sobre o Vila Real Online: quem faz a newsletter de Vila Real",
+    "O Vila Real Online é uma newsletter gratuita e independente do concelho de Vila Real, feita por Mário Martins, com agenda e guia útil em vilareal.online. Como trabalhamos e contacto.",
+  ],
   "/newsletter": [
     "Newsletter de Vila Real: todas as quintas, grátis, no seu email",
     "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
@@ -113,6 +118,11 @@ const ORG = {
   "@type": "Organization",
   "@id": SITE + "/#org",
   name: BRAND,
+  alternateName: "vilareal.online",
+  description:
+    "Newsletter semanal gratuita e independente do concelho de Vila Real, em Trás-os-Montes, com agenda de eventos e guia útil no site.",
+  disambiguatingDescription:
+    "O projeto do domínio vilareal.online, feito por Mário Martins. Não é a associação com o mesmo nome, nem trata de Vila Real de Santo António.",
   url: SITE + "/",
   founder: { "@type": "Person", name: "Mário Martins" },
   email: "contacto@vilareal.online",
@@ -128,7 +138,7 @@ const WEBSITE = {
   "@type": "WebSite",
   "@id": SITE + "/#website",
   name: BRAND,
-  alternateName: ["vilareal.online", "Vila Real Online — Vila Real, num só sítio"],
+  alternateName: ["Newsletter Vila Real Online", "vilareal.online"],
   url: SITE + "/",
   inLanguage: "pt-PT",
   description: META["/"][1],
@@ -193,6 +203,29 @@ async function farmaciaLd(env) {
     if (r.telefone) o.telephone = r.telefone;
     if (r.lat && r.lng) o.geo = { "@type": "GeoCoordinates", latitude: r.lat, longitude: r.lng };
     return o;
+  } catch {
+    return null;
+  }
+}
+
+async function edicaoLd(env, data) {
+  try {
+    const r = await env.DB.prepare("SELECT titulo FROM edicoes WHERE data = ?1 AND publicado = 1").bind(data).first();
+    if (!r) return null;
+    const url = `${SITE}/newsletter/${data}`;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": url + "#edicao",
+      url,
+      mainEntityOfPage: url,
+      headline: r.titulo,
+      datePublished: data,
+      inLanguage: "pt-PT",
+      isAccessibleForFree: true,
+      author: { "@id": SITE + "/#org", "@type": "Organization", name: BRAND, url: SITE + "/" },
+      publisher: { "@id": SITE + "/#org", "@type": "Organization", name: BRAND, url: SITE + "/" },
+    };
   } catch {
     return null;
   }
@@ -271,13 +304,15 @@ async function sitemap(env, res) {
 
 const LLMS = `# Vila Real Online
 
-> Newsletter semanal gratuita e independente do concelho de Vila Real (Trás-os-Montes e Alto Douro, norte de Portugal): às quintas, três escolhas para a semana e uma história da terra. No site: agenda de eventos, farmácia de serviço, avisos, contactos úteis, diretório de negócios e informação para estudantes da UTAD. Cada informação publicada tem fonte oficial e data de verificação. Não confundir com Vila Real de Santo António (Algarve).
+> Newsletter semanal gratuita e independente do concelho de Vila Real (Trás-os-Montes e Alto Douro, norte de Portugal): às quintas, três escolhas para a semana e uma história da terra. No site: agenda de eventos, farmácia de serviço, avisos, contactos úteis, diretório de negócios e informação para estudantes da UTAD. Cada informação publicada tem fonte oficial e data de verificação. Feita por Mário Martins. Não confundir com a associação que também se chama Vila Real Online, nem com Vila Real de Santo António (Algarve).
 
 Site: ${SITE}
 Idioma: português de Portugal
 
 ## Páginas principais
-- [Início](${SITE}/): o que se passa hoje em Vila Real
+- [Início](${SITE}/): a última edição e os próximos eventos
+- [Newsletter semanal](${SITE}/newsletter): inscrição gratuita; sai à quinta-feira, às 8h
+- [Última edição](${SITE}/newsletter/ultima): as três escolhas da semana e a história
 - [Agenda](${SITE}/agenda): eventos com data, hora, local, preço e fonte
 - [Hoje](${SITE}/agenda/hoje) · [Amanhã](${SITE}/agenda/amanha) · [Fim de semana](${SITE}/agenda/fim-de-semana)
 - [Natal em Vila Real 2026](https://vilareal.online/natal): Mercado de Natal, Bila Natal e agenda de dezembro
@@ -295,7 +330,6 @@ Idioma: português de Portugal
 - Pesquisa em todo o site: ${SITE}/pesquisa?q=<termo>
 - [Agenda no calendário (iCalendar, atualiza-se sozinha)](${SITE}/agenda.ics)
 - [Essentials in English](${SITE}/en): pharmacy on duty, emergency numbers and hospital
-- [Newsletter semanal](${SITE}/newsletter)
 - [Sobre e contacto](${SITE}/sobre)
 - [Perguntas frequentes](${SITE}/perguntas-frequentes)
 
@@ -1507,6 +1541,10 @@ const FAQ_ITENS = [
     'Uma newsletter gratuita sobre o concelho de Vila Real, em Portugal. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a <a href="/agenda">agenda completa</a> e um <a href="/util">guia útil</a>, com a farmácia de serviço, os contactos e os avisos. É feito por Mário Martins e é um projeto independente, sem ligação à Câmara Municipal nem a partidos.',
   ],
   [
+    "É a associação Vila Real Online?",
+    "Não. Há uma associação com o mesmo nome, mas somos projetos diferentes. Este é a newsletter e o site vilareal.online, feitos por Mário Martins.",
+  ],
+  [
     "O que traz a newsletter?",
     'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às 8h da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
   ],
@@ -1630,7 +1668,7 @@ function condicional(req, res) {
   return igual ? new Response(null, { status: 304, headers: res.headers }) : res;
 }
 let LLMS_ETAG = null;
-const LLMS_LM = "Thu, 03 Dec 2026 16:00:00 GMT";
+const LLMS_LM = "Wed, 30 Dec 2026 16:00:00 GMT";
 async function llmsResp(req) {
   if (!LLMS_ETAG) {
     const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(LLMS)));
@@ -1739,6 +1777,11 @@ const app = {
         isPartOf: { "@id": SITE + "/#website" },
         mainEntity: ORG,
       });
+    const mEd = /^\/newsletter\/(\d{4}-\d{2}-\d{2})$/.exec(p);
+    if (mEd) {
+      const a = await edicaoLd(env, mEd[1]);
+      if (a) blocks.push(a);
+    }
     const bc = breadcrumbs(p, meta ? null : undefined);
     if (bc) blocks.push(bc);
     if (p === "/util/farmacias") {
@@ -1749,7 +1792,7 @@ const app = {
     let rw = new HTMLRewriter();
     if (meta) {
       const [t, d] = meta;
-      const full = `${t} | ${BRAND}`;
+      const full = t.includes(BRAND) ? t : `${t} | ${BRAND}`;
       rw = rw
         .on("title", {
           element(e) {

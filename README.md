@@ -1,6 +1,6 @@
 # Vila Real Online
 
-O código do [vilareal.online](https://vilareal.online), o guia local do concelho de Vila Real: agenda, guia útil (farmácia de serviço, contactos e avisos), negócios locais, vida de estudante e uma newsletter.
+O código do [Vila Real Online](https://vilareal.online), a [newsletter gratuita do concelho de Vila Real](https://vilareal.online/newsletter), com [agenda de eventos](https://vilareal.online/agenda) e guia útil (farmácia de serviço, contactos e avisos).
 
 O guia é gratuito e independente, sem ligação à Câmara Municipal nem a partidos. Abrimos o código por três razões:
 
