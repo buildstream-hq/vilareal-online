@@ -91,25 +91,27 @@ function formNewsletter(id, origem, tipo = "") {
   return `<form class="nf${tipo ? " t" : ""}" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="${tipo ? "O seu email" : "nome@exemplo.pt"}" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">${tipo ? "Ao carregar, aceita receber os nossos emails. Sai com um clique." : "Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique."} <a href="/privacidade">${tipo ? "Privacidade" : "Política de privacidade"}</a></p></form>`;
 }
 
-// O topo com fotografia (30 dez 2026). Fotografia: Casa de Mateus, de Steve Sharp, Unsplash (licença livre):
-// https://unsplash.com/photos/7exA3F5AsJs. Recortada e com a cor acertada; os ficheiros estão em /ilustracoes.
+// O topo com fotografia (30 dez 2026): Casa de Mateus, de Michael Gaylard, licença CC BY 2.0, que obriga a manter o crédito.
+// https://commons.wikimedia.org/wiki/File:Entrance_and_Reflecting_Pond_(52648930265).jpg
+// Recortada e com a cor acertada; os ficheiros estão em /ilustracoes.
 var topoFoto = (texto, form) =>
   `<section class="hr"><picture><source media="(max-width:899px)" srcset="/assets/edicoes/topo-alto.jpg"><img src="/assets/edicoes/topo-largo.jpg" alt="A Casa de Mateus, em Vila Real, refletida no lago" fetchpriority="high"></picture>
 <div class="hr-t"><h1>Todas as quintas, o que vale a pena fazer em Vila Real</h1><p>${texto}</p>
-${form}</div></section>`;
+${form}</div><small class="hr-c">Fotografia: <a href="https://commons.wikimedia.org/wiki/File:Entrance_and_Reflecting_Pond_(52648930265).jpg" rel="noopener" target="_blank">Michael Gaylard</a>, <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener license" target="_blank">CC BY 2.0</a>, editada</small></section>`;
 
-var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;color:#fff}.top .brand,.top .brand:hover,.top .topnav a,.top .icon-btn{color:#fff;border-color:rgba(255,255,255,.5)}.top .mark path{fill:#fff}.top .topnav a:hover,.top .icon-btn:hover{color:#fff;background:rgba(255,255,255,.14)}.top-nl{display:none}@media(min-width:900px){.top .wrap{max-width:1120px}}
+var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;color:#fff}.top .brand,.top .brand:hover,.top .topnav a,.top .icon-btn{color:#fff;border-color:rgba(255,255,255,.5)}.top .mark path{fill:#fff}.top .topnav a:hover,.top .icon-btn:hover{color:#fff;background:rgba(255,255,255,.14)}.top-nl{display:none}@media(min-width:900px){.top .wrap{max-width:1120px}.top .top-r{margin-left:-14px}}
 .hr{position:relative;display:flex;align-items:flex-end;min-height:min(780px,100svh);background:#1a2530;color:#fff;overflow:hidden}
 .hr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .hr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,24,33,.5) 0,rgba(16,24,33,0) 18%,rgba(16,24,33,0) 34%,rgba(16,24,33,.82) 62%,rgba(16,24,33,.94) 100%)}
-.hr-t{position:relative;z-index:1;width:100%;padding:0 20px 24px}
+.hr-c{position:absolute;z-index:1;right:12px;bottom:6px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.86);text-shadow:0 0 6px rgba(16,24,33,.9)}.hr-c a{color:inherit}
+.hr-t{position:relative;z-index:1;width:100%;padding:0 20px 40px}
 .hr h1{font-size:clamp(2.25rem,1.6rem + 3vw,4.25rem);line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
 .hr-t>p{margin-top:12px;font-size:18px;line-height:1.45;max-width:32em}
 .nf.t{margin-top:20px}.nf.t label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nf.t .inp,.nf.t .btn{height:56px;border-radius:8px;font-size:17px}.nf.t .inp{border:0;background:#fff;padding:0 18px}.nf.t .btn{background:#b24a2d}.nf.t .btn:hover{background:#96391f}
 .nf.t .nf-s{grid-row:5;color:rgba(255,255,255,.82);font-size:14px}.nf.t .nf-s a{color:#fff}.nf.t .msg{grid-row:4}.nf.t .msg.err{color:#ffc9b8}
 @media(min-width:900px){.hr{align-items:center;min-height:min(820px,92svh)}.hr img{object-position:50% 40%}
-.hr::after{background:linear-gradient(180deg,rgba(16,24,33,.55) 0,rgba(16,24,33,0) 20%),linear-gradient(90deg,rgba(16,24,33,.88) 0,rgba(16,24,33,.74) 36%,rgba(16,24,33,0) 60%)}
+.hr::after{background:linear-gradient(180deg,rgba(16,24,33,.55) 0,rgba(16,24,33,0) 20%),linear-gradient(90deg,rgba(16,24,33,.88) 0,rgba(16,24,33,.78) 42%,rgba(16,24,33,0) 62%)}
 .nf.t{position:relative}.nf.t::before{content:"";grid-column:1/-1;grid-row:2;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(10,16,24,.28)}.nf.t .inp{position:relative;height:64px;background:none}.nf.t .btn{position:relative;height:52px;min-height:52px;align-self:center;margin-right:6px}.hr-t{max-width:1120px;margin:0 auto;padding:64px 24px 0}.hr-t>*{max-width:560px}.hr-t>p{font-size:20px;max-width:26em}
 }
 `;
