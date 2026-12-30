@@ -347,7 +347,7 @@ async function confPost(e, env, cx) {
       path: "/confirmar",
       noindex: true,
       body: ok
-        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A próxima edição sai na ' + escHtml(proximaQuinta()) + ', às 8h da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Acabámos de lhe enviar um email de boas-vindas, de newsletter@vilareal.online. Se não o vir, procure nas promoções ou no spam, e guarde o endereço nos contactos.</p><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
+        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A próxima edição sai na ' + escHtml(proximaQuinta()) + ', às 8h da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Acabámos de lhe enviar um email de boas-vindas, de newsletter@vilareal.online. Se não o vir, procure em «Promoções» ou no spam. No Gmail, mova-o para «Principal»: ajuda a edição de quinta a chegar lá.</p><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
         : '<section class="sec t stack"><h1 class="h1">Esta ligação já não é válida</h1><p>Pode já ter sido usada ou ter expirado. Se ainda não recebe a newsletter, subscreva de novo.</p><a class="btn" href="/newsletter">Subscrever</a></section>',
     }),
     ok ? 200 : 400,
