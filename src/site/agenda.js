@@ -116,7 +116,7 @@ async function paginaAgenda(env, url, a = "") {
 <a class="chip" style="height:48px" href="${L}${j({
       cat: c,
       g: !d,
-    })}"${d ? ' aria-current="true"' : ""}>Só grátis</a><noscript><button class="chip" type="submit">Filtrar</button></noscript></form></section>\n<section class="sec row-h" style="padding-top:14px"><span style="font-weight:700">${f.length} ${f.length === 1 ? "evento" : "eventos"}</span></section>
+    })}"${d ? ' aria-current="true"' : ""}>Só grátis</a><noscript><button class="chip" type="submit">Filtrar</button></noscript></form></section>\n<section class="sec row-h" style="padding-top:14px"><span style="font-weight:700">${contagem(f.length - LG.length, LG.length)}</span></section>
 ${
   Object.keys(b).length || LG.length
     ? ((MIDN = 0), (MIDF = 0), Object.entries(b))
@@ -143,6 +143,11 @@ ${(i === "fds" && f.length - LG.length > 1) || ((Object.keys(b).length || LG.len
     tab: "agenda",
     body: ia,
   });
+}
+
+function contagem(n, dec) {
+  var e = n === 1 ? "1 evento" : n + " eventos";
+  return dec ? (n ? e + " e mais " + dec + " a decorrer" : dec + " a decorrer") : e;
 }
 
 async function paginaEvento(env, o) {
@@ -190,14 +195,14 @@ async function paginaEvento(env, o) {
     },
     h = `
 <div class="back"><a href="/agenda">${icone("chevron-left", 20)}<span>Agenda</span></a></div>
-<section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a) + ctaEvento2(a, "evento-passado") : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
+<section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a, px.length) + pxHtml(px) + ctaEvento2(a, "evento-passado") : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
 ${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a></div></div>` : ""}
 ${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span></div></div>` : ""}\n</section>\n${esg ? ctaEvento2(a, "evento-esgotado") : ""}<section class="sec stack acoes" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
 ${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>${a.categoria === "Desporto e ar livre" || eGratis(a.preco) ? "Inscrever-se" : "Comprar bilhetes"}</span></a>` : ""}${esg ? "" : `<a class="btn${safeUrl(a.bilhetes) ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a>`}<div>${i.btn}${i.menu}</div></section>
 ${gz && !esg ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
-${pas || gz || esg ? "" : ctaEvento2(a)}${mapaMini(a.lat, a.lng, a.local)}
+${pas || gz || esg ? "" : ctaEvento2(a)}${pas ? "" : mapaMini(a.lat, a.lng, a.local)}
 ${OaEv(a)}
-${pxHtml(px)}${!pas && r.length ? `<section class="sec"><h2 class="h2" style="margin-bottom:6px">${fds ? "No mesmo fim de semana" : "Também esta semana"}</h2>${r.map((d) => cartaoEvento(d)).join("")}</section>` : ""}
+${!pas && r.length ? `<section class="sec"><h2 class="h2" style="margin-bottom:6px">${fds ? "No mesmo fim de semana" : "Também esta semana"}</h2>${r.map((d) => cartaoEvento(d)).join("")}</section>` : ""}
 <script type="application/ld+json">${JSON.stringify(c).replace(/</g, "\\u003c")}<\/script>`;
   return pagina({
     title: tituloEv(a),
@@ -325,12 +330,12 @@ async function natal(env) {
     env,
     "SELECT * FROM eventos WHERE publicado=1 AND verificado=1 AND exemplo=0 AND COALESCE(programa,'')<>'bila-natal-2026' AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, hora LIMIT 200",
     de,
-    "2026-12-31",
+    somarDias(de, 10),
   );
-  var cards = function (a) {
+  var cards = function (a, op) {
     return a
       .map(function (x) {
-        return cartaoEvento(x);
+        return cartaoEvento(x, op);
       })
       .join("");
   };
@@ -380,28 +385,20 @@ async function natal(env) {
     "O programa completo do Bila Natal 2026 em Vila Real, dia a dia.",
     "https://vilareal.online/natal",
   );
-  var utad = ev.filter(function (x) {
-    return /UTAD/.test((x.local || "") + " " + (x.titulo || ""));
-  });
-  var resto = ev.filter(function (x) {
-    return utad.indexOf(x) < 0;
-  });
   var b =
-    '<section class="sec t"><h1 class="h1">Bila Natal 2026: o programa</h1><p class="lead">O programa de Natal do Município de Vila Real, de 1 de dezembro a 9 de janeiro, dia a dia. Só publicamos o que está confirmado na fonte; se alguma coisa mudar, corrigimos aqui.</p><div class="mt14">' +
+    '<section class="sec t"><h1 class="h1">Bila Natal 2026: o programa</h1><p class="lead">O que falta do programa de Natal do Município de Vila Real, que acaba a 9 de janeiro. Só publicamos o que está confirmado na fonte.</p><div class="mt14">' +
     sh.btn +
     sh.menu +
-    '</div></section><section class="sec" style="padding-top:16px" aria-label="Newsletter">' +
-    nlForm("Depois do Natal, continuamos todas as quintas", "natal-topo", "natal-topo") +
-    "</section>" +
+    "</div></section>" +
     (mes.length
-      ? '<section class="sec"><h2 class="h2">Durante todo o Natal</h2>' + cards(mes) + "</section>"
+      ? '<section class="sec"><h2 class="h2">A decorrer</h2>' + cards(mes, { mini: false }) + "</section>"
       : "") +
     (grp.length
       ? '<section class="sec"><h2 class="h2">Dia a dia</h2>' +
         grp
           .map(function (g) {
             return (
-              '<h3 style="font-size:18px;margin:20px 0 4px">' + escHtml(tit(g[0])) + "</h3>" + cards(g[1])
+              '<h3 style="font-size:18px;margin:20px 0 4px">' + escHtml(tit(g[0])) + "</h3>" + cards(g[1], { mini: false })
             );
           })
           .join("") +
@@ -413,17 +410,14 @@ async function natal(env) {
     '<section class="sec"><p class="s15 sub">Fonte: <a href="https://www.facebook.com/municipiovilareal/posts/pfbid02ZAXmYtkrzzk18QXfjRKFxizJY2x9CBNN7T1JPU8fiACmxDtbv9t1CFFXr9VyxsJGl" rel="noopener" target="_blank">programa publicado pelo Município de Vila Real</a>' +
     (confT ? "; conferido a " + confT : "") +
     '. Cada evento tem a sua fonte na página do evento. <a href="/corrigir">Viu algo errado?</a></p></section>' +
-    (utad.length
-      ? '<section class="sec"><div class="form-card stack" style="gap:10px"><h2 class="h2">Estudantes da UTAD</h2><p>Eventos de dezembro na UTAD.</p>' +
-        cards(utad) +
-        '<a class="more" href="/estudantes">Mais para estudantes</a></div></section>'
-      : "") +
-    '<section class="sec"><h2 class="h2">Mais agenda de dezembro</h2>' +
-    (resto.length
-      ? cards(resto)
-      : '<p class="empty">Ainda não há mais eventos de dezembro publicados. Receba-os à quinta-feira, no seu email.</p>') +
-    '<div class="chips mt14"><a class="chip" href="/agenda">Toda a agenda</a><a class="chip" href="/agenda/fim-de-semana">Este fim de semana</a><a class="chip" href="/mapa?ver=eventos">Ver no mapa</a></div></section>' +
-    caixaNewsletter(void 0, "natal-fim");
+    caixaNewsletter("Depois do Natal, continuamos todas as quintas", "natal") +
+    '<section class="sec"><h2 class="h2">Mais agenda, para os próximos dias</h2>' +
+    cards(
+      ev.filter(function (x) {
+        return !evLongo(x);
+      }),
+    ) +
+    '<div class="chips mt14"><a class="chip" href="/agenda">Toda a agenda</a><a class="chip" href="/agenda/fim-de-semana">Este fim de semana</a></div></section>';
   return pagina({
     title: "Bila Natal 2026: o programa completo",
     desc: "O programa do Bila Natal 2026 em Vila Real, dia a dia: iluminação, presépios, Mercado de Natal, Parada do Pai Natal e Passagem de Ano. Com fonte oficial.",
@@ -476,7 +470,8 @@ function cartaoEvento(e, op) {
     escHtml(e.titulo) +
     // Separadores escondidos para leitores de ecrã não lerem os textos colados (10 dez 2026).
     '<span class="sr">. </span></span>' +
-    (mini || lg ? '<span class="s15 sub">' + escHtml(sub) + '<span class="sr">. </span></span>' : "") +
+    // Num programa de vários dias sem horário, a coluna já diz «até 9 jan».
+    (mini || (lg && (hr || e.inicio > hj || !/^até /.test(col))) ? '<span class="s15 sub">' + escHtml(sub) + '<span class="sr">. </span></span>' : "") +
     (e.local ? '<span class="s15 sub">' + escHtml(e.local) + '<span class="sr">. </span></span>' : "") +
     '\n<div class="tags mt6">' +
     tagPreco(e.preco) +
@@ -578,13 +573,13 @@ async function proximosCat(env, a) {
   return r;
 }
 
-function passadoBanner(a) {
+function passadoBanner(a, prox) {
   return (
     '<section class="sec" style="padding-top:12px"><p class="passado" role="note"><strong>Este evento já aconteceu.</strong> Foi ' +
     (a.fim && a.fim !== a.inicio
       ? "de " + escHtml(dataComAno(a.inicio)) + " a " + escHtml(dataComAno(a.fim))
       : "a " + escHtml(dataComAno(a.inicio))) +
-    ". Veja abaixo os próximos eventos.</p></section>"
+    "." + (prox ? " Estes são os próximos:" : "") + "</p></section>"
   );
 }
 

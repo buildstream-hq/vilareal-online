@@ -3,6 +3,7 @@
 // dados estruturados (JSON-LD), sitemap com lastmod, /llms.txt, chave IndexNow e ping diário ao IndexNow.
 import inner, { lembretes, negSnap } from "./worker.js";
 import { agentes } from "./agentes.js";
+import { caixaNewsletter, largo } from "./site/layout.js";
 
 const SITE = "https://vilareal.online";
 const BRAND = "Vila Real Online";
@@ -268,7 +269,7 @@ async function sitemap(env, res) {
 
 const LLMS = `# Vila Real Online
 
-> Guia local independente de Vila Real (cidade e concelho de Trás-os-Montes e Alto Douro, norte de Portugal): agenda de eventos, farmácia de serviço, avisos, contactos úteis, diretório de negócios e informação para estudantes da UTAD. Cada informação publicada tem fonte oficial e data de verificação. Não confundir com Vila Real de Santo António (Algarve).
+> Newsletter semanal gratuita e independente do concelho de Vila Real (Trás-os-Montes e Alto Douro, norte de Portugal): às quintas, três escolhas para a semana e uma história da terra. No site: agenda de eventos, farmácia de serviço, avisos, contactos úteis, diretório de negócios e informação para estudantes da UTAD. Cada informação publicada tem fonte oficial e data de verificação. Não confundir com Vila Real de Santo António (Algarve).
 
 Site: ${SITE}
 Idioma: português de Portugal
@@ -850,7 +851,7 @@ async function verificados(env) {
 }
 const TAG_PC = `<span class="tag">Por confirmar</span>`;
 const NOTA_PC = `<span class="s14" style="display:block;margin-top:6px">Dados do OpenStreetMap, ainda não confirmados pelo Vila Real Online. Confirme antes de se deslocar.</span>`;
-// Objetivo 3 «Destaques e parcerias», fase de dezembro (1 dez 2026): selo «Confirmada pelo negócio» (P7) e página /parceiros (P4).
+// Objetivo 3 «Destaques e parcerias», fase de dezembro (1 dez 2026): selo «Confirmada pelo negócio» (P7).
 // confirmado_dono_em só se preenche depois de o Claude confirmar numa fonte pública ou com a prova do dono (email do site do negócio ou o Mário ao balcão).
 let donoCache = null,
   donoEm = 0;
@@ -939,7 +940,7 @@ async function shell2(req, env, ctx, url, o, html) {
     })
     .on("main#conteudo", {
       element(e) {
-        e.setInnerContent('<div class="wrap">' + html + "</div>", { html: true });
+        e.setInnerContent('<div class="wrap col">' + html + "</div>", { html: true });
       },
     })
     .transform(base);
@@ -948,60 +949,9 @@ async function shell2(req, env, ctx, url, o, html) {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
   });
 }
-// /parceiros: só entidades com publicado = 1, que só se marca com o OK do Mário. Vazia até ao 1.º parceiro (noindex enquanto vazia).
-async function parceirosPag(req, env, ctx, url) {
-  let lista = [];
-  try {
-    lista =
-      (
-        await env.DB.prepare(
-          "SELECT nome, site, o_que, desde FROM parceiros WHERE publicado = 1 ORDER BY nome",
-        ).all()
-      ).results || [];
-  } catch (e) {
-    console.error("parceiros", e && e.message);
-  }
-  const itens = lista
-    .map((x) => {
-      const su = /^https?:\/\/\S+$/i.test(x.site || "") ? x.site : "";
-      const sub = [x.o_que ? esc(x.o_que) : "", x.desde ? "desde " + esc(dataPt(x.desde)) : ""]
-        .filter(Boolean)
-        .join(" · ");
-      return (
-        '<li style="display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--linha)"><span class="b17">' +
-        (su
-          ? '<a href="' + esc(su) + '" rel="noopener" target="_blank">' + esc(x.nome) + "</a>"
-          : esc(x.nome)) +
-        "</span>" +
-        (sub ? '<span class="s15 sub">' + sub + "</span>" : "") +
-        "</li>"
-      );
-    })
-    .join("");
-  const html =
-    '<section class="sec t stack"><h1 class="h1">Parceiros</h1><p class="lead">Entidades do concelho que enviam ao Vila Real Online a sua agenda ou os seus avisos, ou que nos autorizam a usar as suas imagens. Mesmo assim, confirmamos cada informação numa página pública da entidade antes de a publicar.</p>' +
-    (lista.length
-      ? '<ul style="list-style:none;padding:0;margin:8px 0 0">' + itens + "</ul>"
-      : "<p>Ainda não há parceiros nesta lista.</p>") +
-    '<p class="s15 sub">Esta lista não é publicidade: ninguém paga para estar aqui.</p></section>' +
-    '<section class="sec stack"><h2 class="h2">É uma entidade do concelho?</h2><p>Associações, juntas de freguesia, salas de espetáculos, clubes e organizadores podem enviar a agenda e os avisos para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a>. É gratuito. Publicamos o que pudermos confirmar numa página pública da entidade, com a ligação para essa página.</p></section>';
-  return shell2(
-    req,
-    env,
-    ctx,
-    url,
-    {
-      titulo: "Parceiros",
-      desc: "Entidades do concelho de Vila Real que enviam a sua agenda e os seus avisos ao Vila Real Online.",
-      canon: "/parceiros",
-      noindex: !lista.length,
-    },
-    html,
-  );
-}
 const linkCorrigir = (p) =>
-  `<div class="wrap"><section class="sec"><p class="s14" style="margin:20px 0 8px">Viu algo errado ou desatualizado nesta página? <a href="/corrigir?p=${encodeURIComponent(p)}">Avise-nos</a>.</p></section></div>`;
-const PRIV_CORR = `<div class="wrap"><section class="sec t stack"><h2>Correções enviadas pelos leitores</h2><p>Quando usa «Viu algo errado?», guardamos a página, a sua mensagem, a ligação que indicar e, só se o escrever, o seu email, para confirmarmos a informação na fonte e lhe respondermos. Não usamos esse email para mais nada nem o juntamos à newsletter. O email é apagado 90 dias depois de a correção ser tratada.</p></section></div>`;
+  `<div class="wrap ${largo(p) ? "wide" : "col"}"><section class="sec"><p class="s14" style="margin:20px 0 8px">Viu algo errado ou desatualizado nesta página? <a href="/corrigir?p=${encodeURIComponent(p)}">Avise-nos</a>.</p></section></div>`;
+const PRIV_CORR = `<div class="wrap col"><section class="sec t stack"><h2>Correções enviadas pelos leitores</h2><p>Quando usa «Viu algo errado?», guardamos a página, a sua mensagem, a ligação que indicar e, só se o escrever, o seu email, para confirmarmos a informação na fonte e lhe respondermos. Não usamos esse email para mais nada nem o juntamos à newsletter. O email é apagado 90 dias depois de a correção ser tratada.</p></section></div>`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const pagOk = (s) => {
   s = String(s || "").trim();
@@ -1060,7 +1010,7 @@ async function shell(req, env, ctx, url, titulo, html, status) {
     })
     .on("main#conteudo", {
       element(e) {
-        e.setInnerContent(`<div class="wrap">${html}</div>`, { html: true });
+        e.setInnerContent(`<div class="wrap col">${html}</div>`, { html: true });
       },
     })
     .transform(base);
@@ -1457,7 +1407,7 @@ async function paginaEn(req, env, ctx, url) {
     ).first();
   } catch {}
   const tel = (t) => `<a class="btn sm" href="tel:${esc(String(t).replace(/\s/g, ""))}">${esc(t)}</a>`;
-  const html = `<section class="sec t stack"><h1 class="h1">Vila Real essentials in English</h1><p class="lead">The basics for visitors and international students in Vila Real, Portugal. The rest of the site is in Portuguese.</p></section>
+  const html = `<section class="sec t stack"><h1 class="h1">Vila Real essentials in English</h1><p class="lead">The basics for visitors and international students in Vila Real, Portugal. The rest of the site is in Portuguese, and so is our free <a href="/newsletter">weekly newsletter</a> about what to do in Vila Real.</p></section>
 <section class="sec stack"><h2 class="h2">Pharmacy on duty now</h2>${f ? `<p><strong>${esc(f.nome)}</strong><br>${esc(f.morada || "")}</p>${f.telefone ? `<div class="btns">${tel(f.telefone)}</div>` : ""}<p class="s15 sub">Duty shifts run from 9:00 to 9:00 the next morning. Call before going at night.</p>` : `<p>Call <a href="tel:1400">1400</a> to find the pharmacy on duty.</p>`}<p class="s15"><a href="/util/farmacias">All pharmacies in Vila Real (in Portuguese)</a></p></section>
 <section class="sec stack"><h2 class="h2">Emergencies and health</h2><p><strong>112</strong>: European emergency number (ambulance, fire brigade, police).</p><div class="btns">${tel("112")}</div><p><strong>SNS 24</strong>: the Portuguese national health line, 24 hours a day. If it is not an emergency, call this line first.</p><div class="btns">${tel("808 24 24 24")}</div>${hosp ? `<p><strong>${esc(hosp.nome)}</strong>: hospital with a 24-hour emergency department.<br>${esc(hosp.morada || "")}</p>${hosp.telefone ? `<div class="btns">${tel(hosp.telefone)}</div>` : ""}` : ""}</section>
 <section class="sec stack"><h2 class="h2">More</h2><p><a href="/agenda">What's on</a> · <a href="/util/contactos">Useful contacts</a> · <a href="/mapa">Map</a> · <a href="/util/autocarros">City buses (UrbVR app)</a></p><p class="s14 sub">This page uses the same verified data as the Portuguese site and is updated every day.</p></section>`;
@@ -1475,6 +1425,11 @@ async function paginaEn(req, env, ctx, url) {
     .on("html", {
       element(e) {
         e.setAttribute("lang", "en");
+      },
+    })
+    .on("header.top, footer.foot", {
+      element(e) {
+        e.setAttribute("lang", "pt-PT");
       },
     })
     .on("title", {
@@ -1530,7 +1485,7 @@ async function paginaEn(req, env, ctx, url) {
     })
     .on("main#conteudo", {
       element(e) {
-        e.setInnerContent(`<div class="wrap">${html}</div>`, { html: true });
+        e.setInnerContent(`<div class="wrap col">${html}</div>`, { html: true });
       },
     })
     .transform(base);
@@ -1544,15 +1499,19 @@ async function paginaEn(req, env, ctx, url) {
 const FAQ_ITENS = [
   [
     "O que é o Vila Real Online?",
-    'Um guia local e gratuito do concelho de Vila Real, em Portugal: a <a href="/agenda">agenda</a>, o <a href="/util">guia útil</a> (farmácia de serviço, contactos úteis e avisos), os <a href="/negocios">negócios locais</a> e a <a href="/estudantes">vida de estudante</a>, num só sítio. É feito por Mário Martins e é um projeto independente, sem ligação à Câmara Municipal nem a partidos.',
+    'Uma newsletter gratuita sobre o concelho de Vila Real, em Portugal. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a <a href="/agenda">agenda completa</a> e um <a href="/util">guia útil</a>, com a farmácia de serviço, os contactos e os avisos. É feito por Mário Martins e é um projeto independente, sem ligação à Câmara Municipal nem a partidos.',
   ],
   [
-    "Para quem é?",
-    "Para quem vive, estuda ou visita o concelho de Vila Real, e para os negócios e as entidades locais que querem ser encontrados.",
+    "O que traz a newsletter?",
+    'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às oito da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
   ],
   [
     "Quanto custa?",
-    "Nada. Ler o site, receber a newsletter e pôr um negócio no diretório é grátis.",
+    "Nada. Ler o site e receber a newsletter é grátis. Para sair, basta um clique em qualquer email.",
+  ],
+  [
+    "Alguém paga para aparecer nas escolhas?",
+    "Não. As escolhas são nossas e não se vendem. Se um dia houver publicidade, vem identificada como tal e separada das escolhas.",
   ],
   [
     "Qual é a farmácia de serviço hoje em Vila Real?",
@@ -1573,18 +1532,6 @@ const FAQ_ITENS = [
   [
     "Encontrei um erro. Como aviso?",
     'Use a página <a href="/corrigir">Sugerir uma correção</a>, também ligada no fim das páginas como «Avise-nos», ou escreva para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a>.',
-  ],
-  [
-    "O que é a newsletter?",
-    'Uma mensagem por semana, à quinta-feira, com a agenda do fim de semana, os avisos úteis e as novidades dos negócios locais. É grátis e pode sair quando quiser. Inscreva-se na página <a href="/newsletter">Newsletter</a>.',
-  ],
-  [
-    "Há quartos para estudantes?",
-    'Não publicamos anúncios de quartos. O <a href="/estudantes/guia#alojamento">guia de chegada à UTAD</a> explica como procurar casa e onde estão as residências universitárias. Nunca pague antes de visitar o quarto.',
-  ],
-  [
-    "Um assistente de IA pode usar estes dados?",
-    'Sim. Há uma <a href="/api">API pública só de leitura</a> e um servidor MCP em https://vilareal.online/mcp com a farmácia de serviço, a agenda, os avisos, os contactos úteis e os negócios, sempre com a fonte. Qualquer página também pode ser pedida em Markdown.',
   ],
   [
     "Como falo convosco?",
@@ -1609,7 +1556,8 @@ async function faqPag(req, env, ctx, url) {
     '<section class="sec t stack"><h1 class="h1">Perguntas frequentes</h1><p class="lead">O que mais nos perguntam sobre o Vila Real Online. Não encontra a resposta? Escreva para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a>.</p></section>' +
     FAQ_ITENS.map(
       ([q, a]) => '<section class="sec stack"><h2 class="h2">' + q + "</h2><p>" + a + "</p></section>",
-    ).join("");
+    ).join("") +
+    caixaNewsletter(void 0, "perguntas");
   const r = await shell2(
     req,
     env,
@@ -1617,7 +1565,7 @@ async function faqPag(req, env, ctx, url) {
     url,
     {
       titulo: "Perguntas frequentes",
-      desc: "Respostas sobre o Vila Real Online: o que é, para quem é, quanto custa, de onde vem a informação, como pôr um negócio ou divulgar um evento e como falar connosco.",
+      desc: "Respostas sobre o Vila Real Online: o que é, o que traz a newsletter, quanto custa, de onde vem a informação, como pôr um negócio ou divulgar um evento e como falar connosco.",
       canon: "/perguntas-frequentes",
     },
     html,
@@ -1734,7 +1682,8 @@ const app = {
           },
         });
       if (p === "/en") return paginaEn(req, env, ctx, url);
-      if (p === "/parceiros") return parceirosPag(req, env, ctx, url);
+      // A lista de parceiros nunca teve nenhum; o convite às entidades passou para /sobre (30 dez 2026).
+      if (p === "/parceiros") return new Response(null, { status: 301, headers: { location: SITE + "/sobre#entidades" } });
       if (p === "/perguntas-frequentes") return faqPag(req, env, ctx, url);
       if (p === "/about") return Response.redirect(SITE + "/sobre", 301);
       if (p === "/faq") return Response.redirect(SITE + "/perguntas-frequentes", 301);

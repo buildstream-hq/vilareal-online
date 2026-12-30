@@ -20,7 +20,7 @@ function paginaMenu() {
     )
     .join("")}</nav>
 <div class="sec" style="padding-top:20px"><a class="btn" href="/newsletter">Receber a newsletter</a></div>
-<div class="legal-links"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a></div>`;
+`;
   return pagina({
     title: "Menu",
     path: "/menu",
@@ -41,7 +41,7 @@ var paginaSobre = () =>
   paginaTexto(
     "Sobre e contacto",
     "/sobre",
-    `<p>O <strong>Vila Real Online</strong> é uma newsletter gratuita sobre o concelho de Vila Real. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a agenda completa e um guia útil, com a farmácia de serviço, os contactos e os avisos.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémica: escrevemos sobre o que há para fazer e sobre histórias do concelho.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Quando a hora ou o preço não foram anunciados, dizemo-lo.</li></ul>\n<h2>Contacto</h2><p>Para sugestões, correções, eventos ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="https://www.facebook.com/profile.php?id=61596562753805" rel="noopener">Facebook</a>.</p>`,
+    `<p>O <strong>Vila Real Online</strong> é uma newsletter gratuita sobre o concelho de Vila Real. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a agenda completa e um guia útil, com a farmácia de serviço, os contactos e os avisos.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémicas: escrevemos sobre o que há para fazer e sobre histórias do concelho.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Quando a hora ou o preço não foram anunciados, dizemo-lo.</li></ul>\n<h2 id="entidades">Associações, juntas e organizadores</h2><p>Enviem a agenda e os avisos para <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>. É gratuito. Publicamos o que pudermos confirmar numa página pública da entidade, com a ligação para essa página.</p>\n<h2>Contacto</h2><p>Para sugestões, correções ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="https://www.facebook.com/profile.php?id=61596562753805" rel="noopener">Facebook</a>.</p>`,
     caixaNewsletter(void 0, "sobre"),
   );
 
@@ -56,7 +56,7 @@ var paginaTermos = () =>
   paginaTexto(
     "Termos de utilização",
     "/termos",
-    `<p>O Vila Real Online é um guia informativo e gratuito. Fazemos o possível para que a informação esteja certa e atualizada, e indicamos sempre a fonte, mas horários, preços e eventos podem mudar: confirme junto da entidade responsável antes de se deslocar.</p>\n<h2>Conteúdo enviado pelos leitores</h2><p>Quem envia um negócio garante que os dados são verdadeiros e que tem o direito de os publicar. Podemos editar, recusar ou retirar qualquer conteúdo, sem aviso.</p>\n<h2>Ligações</h2><p>Não somos responsáveis pelo conteúdo de sites externos para onde apontamos.</p><p>Contacto: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p>`,
+    `<p>O Vila Real Online é uma newsletter gratuita, com um site onde estão a agenda e um guia útil. Fazemos o possível para que a informação esteja certa e atualizada, e indicamos sempre a fonte, mas horários, preços e eventos podem mudar: confirme junto da entidade responsável antes de se deslocar.</p>\n<h2>Conteúdo enviado pelos leitores</h2><p>Quem envia um negócio garante que os dados são verdadeiros e que tem o direito de os publicar. Podemos editar, recusar ou retirar qualquer conteúdo, sem aviso.</p>\n<h2>Ligações</h2><p>Não somos responsáveis pelo conteúdo de sites externos para onde apontamos.</p><p>Contacto: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p>`,
   );
 
 var paginaCookies = () =>

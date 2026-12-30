@@ -25,7 +25,7 @@ import {
   etiquetaAberto,
   linkDirecoes,
   mapaMini,
-  newsletterCurta,
+  caixaNewsletter,
   pagina,
   shareBlock,
   tagExemplo,
@@ -164,7 +164,7 @@ var tipoDe = (b) =>
 var maisLink = (url, pg, rest, total) => {
   let q = new URLSearchParams(url.searchParams);
   q.set("p", String(pg + 1));
-  return `<p class="s15 sub mt14">A mostrar ${pg * 40} de ${total}.</p><a class="btn o mt10" href="?${escHtml(q.toString())}#mais" rel="nofollow">Mostrar mais ${Math.min(40, rest)}</a>`;
+  return `<p class="s15 sub mt14">A mostrar ${pg * 40} de ${total}.</p><a class="btn o mais" href="?${escHtml(q.toString())}#mais" rel="nofollow">Mostrar mais ${Math.min(40, rest)}</a>`;
 };
 
 var tipoChips = (todos, t, tp, d, r) => {
@@ -283,7 +283,7 @@ ${
     : ""
 }
 ${t || !cats.length ? "" : `<section class="sec"><h2 class="h2">Categorias</h2><div class="mt6">${cats.map((m) => `<a class="list-row" href="/negocios/categoria/${slugify(m)}" style="min-height:56px"><span class="ibox v">${icone(ICONE_CATEGORIA[m] || "store", 22)}</span><span class="grow b17">${m}<span class="sr">: </span></span><span class="cnt">${cont[m]}<span class="sr"> negócios</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div><p class="mt10 s15 sub">Dados de fontes públicas e do OpenStreetMap. Encontrou um erro? Use «Sugerir uma correção» na ficha do negócio.</p></section>`}
-${h.length ? `<section class="sec"><h2 class="h2">Novos no diretório</h2><div class="stack mt14">${h.map(cartaoNegocio).join("")}</div></section>` : ""}\n<section class="sec"><div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 class="h2">Tem um negócio em Vila Real?</h2><p>Adicione-o gratuitamente. Aparece no diretório e no mapa.</p><a class="btn" href="/negocios/adicionar">Adicionar o meu negócio</a></div></section>\n${newsletterCurta()}`;
+${h.length ? `<section class="sec"><h2 class="h2">Novos no diretório</h2><div class="stack mt14">${h.map(cartaoNegocio).join("")}</div></section>` : ""}\n<section class="sec"><div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><h2 class="h2">Tem um negócio em Vila Real?</h2><p>Adicione-o gratuitamente. Aparece no diretório e no mapa.</p><a class="btn" href="/negocios/adicionar">Adicionar o meu negócio</a></div></section>\n${caixaNewsletter(void 0, "negocios")}`;
   return pagina({
     title: tituloNeg(t, tp),
     desc: descNeg(t, tp, cont, c),
@@ -347,7 +347,7 @@ ${a.descricao || a.novidade ? `<section class="sec stack"><h2 class="h2">Sobre</
 ${a.morada || a.lat ? `<section class="sec" style="padding-bottom:0"><h2 class="h2">Onde fica</h2></section>${mapaMini(a.lat, a.lng, a.nome)}<section class="sec" style="padding-top:12px"><span style="font-weight:700">${escHtml(a.morada || "")}</span><br><span class="s15 sub">${a.freguesia ? "Freguesia de " + escHtml(a.freguesia) : ""}</span></section>` : ""}
 <section class="sec stack"><a class="link-card" href="/negocios/adicionar?atualizar=${encodeURIComponent(a.slug)}"><span class="ibox v lg">${icone("pencil")}</span><span class="grow"><span class="b17">É o dono deste negócio?<span class="sr">. </span></span><span class="s15 sub">Confirme ou corrija a sua ficha (grátis)</span></span>${icone("chevron-right", 20, "chev")}</a>
 <a class="more" href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Correção: " + a.nome)}">Sugerir uma correção</a></section>\n${caixaFonte(a.fonte_url, a.verificado_em, "Verificado a")}
-${newsletterCurta()}
+${caixaNewsletter(void 0, "negocio")}
 <script type="application/ld+json">${JSON.stringify(c).replace(/</g, "\\u003c")}<\/script>`;
   return pagina({
     noindex: fichaFina(a),
@@ -489,7 +489,7 @@ function paginaAdicionarNegocio(url, pf) {
     });
   let t = `
 <section class="sec t"><h1 class="h1">${pf ? "Confirme ou corrija a sua ficha" : a ? "Atualizar a ficha" : "Adicione o seu negócio"}</h1><p class="lead">${pf ? "Estes são os dados que temos de «" + escHtml(pf.nome) + "». Corrija o que estiver errado e envie. Se estiver tudo certo, envie como está: também nos ajuda. É grátis." : "É grátis. Revemos cada pedido antes de publicar."}</p>
-<ul class="mt14" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px">${(pf ? ["Ficha correta no diretório e no mapa, sem custos", "Selo «Confirmada pelo negócio» depois de confirmarmos o pedido", "As suas novidades podem sair na newsletter"] : ["Aparece no diretório e no mapa de Vila Real", "Horário e contactos numa só ficha", "As suas novidades podem sair na newsletter"]).map((s) => `<li style="display:flex;gap:10px">${icone("check", 22, "")}<span>${s}</span></li>`).join("")}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/negocios/adicionar" data-sub>\n<h2 class="h2">Dados do negócio</h2><input type="hidden" name="atualizar" value="${escHtml(a)}">\n<div class="f"><label for="n-nome">Nome do negócio</label><input class="inp" id="n-nome" name="nome" required maxlength="120" value="${pf ? escHtml(pf.nome || "") : ""}"></div>
+<ul class="mt14" style="padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px">${(pf ? ["Ficha correta no diretório e no mapa, sem custos", "Selo «Confirmada pelo negócio» depois de confirmarmos o pedido", "Pode corrigir os dados quando quiser"] : ["Aparece no diretório e no mapa de Vila Real", "Horário e contactos numa só ficha", "Pode corrigir os dados quando quiser"]).map((s) => `<li style="display:flex;gap:10px">${icone("check", 22, "")}<span>${s}</span></li>`).join("")}</ul></section>\n<section class="sec"><form class="form-card" method="post" action="/negocios/adicionar" data-sub>\n<h2 class="h2">Dados do negócio</h2><input type="hidden" name="atualizar" value="${escHtml(a)}">\n<div class="f"><label for="n-nome">Nome do negócio</label><input class="inp" id="n-nome" name="nome" required maxlength="120" value="${pf ? escHtml(pf.nome || "") : ""}"></div>
 <div class="f"><label for="n-cat">Categoria</label><select class="inp" id="n-cat" name="categoria" required><option value="">Escolha a categoria</option>${CATEGORIAS_NEGOCIOS.map((s) => `<option${pf && pf.categoria === s ? " selected" : ""}>${s}</option>`).join("")}</select></div>
 <div class="f"><label for="n-mor">Morada</label><input class="inp" id="n-mor" name="morada" required maxlength="200" autocomplete="street-address" value="${pf ? escHtml(pf.morada || "") : ""}"></div>
 <div class="f"><label for="n-fr">Freguesia</label><select class="inp" id="n-fr" name="freguesia" required><option value="">Escolha a freguesia</option>${FREGUESIAS.map((s) => `<option${pf && pf.freguesia === s ? " selected" : ""}>${escHtml(s)}</option>`).join("")}</select></div>

@@ -10,6 +10,20 @@ main>.wrap:not(.wide)>.info-card,main>.wrap:not(.wide)>.fonte-box{max-width:712p
 .wide .sec:has(>a.ev):not(:has(>a.ev~a.ev)){grid-template-columns:minmax(0,760px)}}
 /* 30 dez 2026: rodapé azul-escuro, a fechar a página como a faixa do convite */
 .foot{background:#16212d;color:#fff;border-top:0}.foot a{color:#fff;text-decoration-color:rgba(255,255,255,.35)}.foot a:hover{text-decoration-color:#fff}.foot .legal a,.foot p{color:#b9c2cc}.foot .mark path{fill:#fff}.foot .wrap{padding-top:44px;padding-bottom:40px}
-.h2,main h2{font-family:var(--serif)}`;
+.h2,main h2{font-family:var(--serif)}
+.prose h2{font-family:var(--serif)}.ev .hora,.dia .n{font-variant-numeric:lining-nums tabular-nums}
+/* 30 dez 2026, páginas interiores: coluna de texto ao centro, convite à largura da página, rodapé sempre ao fundo */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}main{flex:1 0 auto}.foot,.top{flex:none}
+a.btn[href="/newsletter"]:not(.o){background:#b24a2d}a.btn[href="/newsletter"]:not(.o):hover{background:#8f3a22}
+[data-share].btn{width:auto;padding:0 18px}.mt14>[data-share].btn{display:inline-flex}
+.nl h2,.nf-t{text-wrap:balance}.nl h2+p{margin-top:8px}.mais{margin-top:14px}.stack>.mais{margin-top:0}
+.mapa-page{height:calc(100vh - 61px);height:calc(100dvh - 61px)}
+.sheet .fechar{position:absolute;top:6px;right:8px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:none;color:var(--granito);cursor:pointer}.sheet{padding-top:16px}.sheet h2{padding-right:44px}
+@media(max-width:559px){.res-row:has(.call.o){flex-wrap:wrap}.res-row:has(.call.o)>a:not(.call){flex:1 0 100%}}
+@media(min-width:900px){.sheet{left:16px;right:auto;bottom:16px;width:400px;border:1px solid var(--linha);border-radius:var(--r-md);box-shadow:var(--sh-md)}}
+@media(min-width:1024px){main>.wrap.col{max-width:760px}.mapa-page{height:calc(100vh - 65px);height:calc(100dvh - 65px)}
+.col .btns{display:flex;flex-wrap:wrap}.wide form select.inp{max-width:760px}.wide .card>.btn{width:auto;align-self:flex-start;padding:0 22px}.col .btns .btn,.col .stack>.btn,.col .stack>form>.btn{flex:0 0 auto;width:auto;padding:0 22px}.col .stack>.btn,.col .stack>form>.btn{align-self:flex-start}
+main .wide>.nl{max-width:none}.wide .nl .wrap,.wide .nf-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:40px;max-width:none}.wide .nl .wrap{padding:28px 32px}.wide .nf-c{padding:24px 32px}.wide .nl .nf,.wide .nf-c .nf{margin-top:0}
+.wide .stack>.mais,.wide .stack>p{grid-column:1/-1}.wide .stack>.mais{justify-self:start;width:auto;padding:0 22px}}`;
 
 export { CSS };

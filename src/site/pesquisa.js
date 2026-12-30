@@ -14,7 +14,7 @@ import {
   somarDias,
 } from "./base.js";
 import { icone } from "./icones.js";
-import { ICONE_CATEGORIA, pagina } from "./layout.js";
+import { ICONE_CATEGORIA, caixaNewsletter, pagina } from "./layout.js";
 import { negMatch, negTodos, tipoDe } from "./negocios.js";
 
 var STOP = new Set([
@@ -172,7 +172,7 @@ var SITE_IDX = [
   ],
 ];
 
-var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Quartos"];
+var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Táxis"];
 
 var rowLink = (href, ic, titulo, sub, tel = "", nome = "") => {
   let ext = /^https?:/.test(href);
@@ -241,7 +241,7 @@ async function pesquisa_v1(env, url, cx) {
     ((res =
       grupo(
         "info",
-        "Guia útil",
+        "Páginas do site",
         si.length + (top ? 1 : 0),
         top + si.map(([h, i, t, s]) => rowLink(h, i, t, s)).join(""),
       ) +
@@ -295,10 +295,10 @@ async function pesquisa_v1(env, url, cx) {
       url.__nomet || (await metrica(env, total ? "pesquisa" : "pesquisa_vazia", norm(q), cx)));
   }
   let sug = `<div class="sug">${SUGEST.map((x2) => `<a class="chip" href="/pesquisa?q=${encodeURIComponent(x2)}">${x2}</a>`).join("")}</div>`,
-    body = `<section class="sec t"><h1 class="h1">Pesquisar</h1><p class="lead">Farmácias, saúde, agenda, negócios e serviços de Vila Real.</p>\n<form class="mt14" action="/pesquisa" method="get" role="search"><label class="sr" for="pq">Pesquisar no site</label><div class="search-form"><input class="inp" id="pq" type="search" name="q" value="${escHtml(q)}" placeholder="Por exemplo: farmácia, hospital, concerto"${q ? "" : " autofocus"} enterkeyhint="search" autocomplete="off"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Pesquisar">${icone("search", 22)}</button></div></form>
+    body = `<section class="sec t"><h1 class="h1">Pesquisar</h1><p class="lead">Farmácias, saúde, agenda, negócios e serviços de Vila Real.</p>\n<form class="mt14" action="/pesquisa" method="get" role="search"><label class="sr" for="pq">Pesquisar no site</label><div class="search-form"><input class="inp" id="pq" type="search" name="q" value="${escHtml(q)}" placeholder="Farmácia, hospital, concerto"${q ? "" : " autofocus"} enterkeyhint="search" autocomplete="off"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Pesquisar">${icone("search", 22)}</button></div></form>
 ${q ? `<p class="mt14" role="status"><strong>${total}</strong> ${total === 1 ? "resultado" : "resultados"} para «${escHtml(q)}»</p>` : `<p class="mt16 s15 sub">Procuras frequentes</p>${sug}`}
 </section>
-<section class="sec" style="padding-top:0">${q ? (total ? res : `<p class="empty mt16">Não encontrámos «${escHtml(q)}». Experimente outra palavra ou uma destas:</p>${sug}<p class="mt16 s15 sub">Não encontra o que procura? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Procurei no site: " + q)}">Diga-nos</a> e acrescentamos.</p>`) : ""}</section>`;
+<section class="sec" style="padding-top:0">${q ? (total ? res : `<p class="empty mt16">Não encontrámos «${escHtml(q)}». Experimente outra palavra ou uma destas:</p>${sug}<p class="mt16 s15 sub">Não encontra o que procura? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Procurei no site: " + q)}">Diga-nos</a> e acrescentamos.</p>`) : ""}</section>${caixaNewsletter(void 0, "pesquisa")}`;
   return pagina({
     title: q ? `«${q}» — Pesquisa` : "Pesquisar",
     desc: "Pesquise farmácias, saúde, agenda, negócios e serviços de Vila Real.",
