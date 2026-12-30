@@ -109,7 +109,7 @@ function paginaObrigado(k2) {
     path: "/obrigado",
     noindex: true,
     // Sem visto nem «Obrigado» (30 dez 2026): a página parecia o fim da inscrição, e quem não confirma não recebe nada.
-    body: `<section class="sec t stack" style="gap:14px"><h1 class="h1">Falta um passo: confirmar o seu email</h1><p>Enviámos-lhe agora um email${k2 ? ". Costuma chegar em menos de um minuto" : ", que pode demorar algumas horas a chegar"}.</p><ol class="passos"><li>Abra o seu email.</li><li>Procure a mensagem de <strong>Vila Real Online</strong> com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>.</li><li>Carregue em <strong>«Confirmar subscrição»</strong>.</li></ol><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Veja nas promoções e no spam: o remetente é newsletter@vilareal.online. Se se enganou no endereço, <a href="/newsletter">inscreva-se de novo</a>. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
+    body: `<section class="sec t stack" style="gap:14px"><h1 class="h1">Falta um passo: confirmar o seu email</h1><p>Enviámos-lhe agora um email${k2 ? ". Costuma chegar em menos de um minuto" : ", que pode demorar algumas horas a chegar"}.</p><ol class="passos"><li>Abra o seu email. Se está no Instagram ou no Facebook, passe para a aplicação do email.</li><li>Procure a mensagem de <strong>Vila Real Online</strong> com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>.</li><li>Carregue em <strong>«Confirmar subscrição»</strong>.</li></ol><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Veja nas promoções, em «Outros» no Outlook e no spam: o remetente é newsletter@vilareal.online. Se se enganou no endereço, <a href="/newsletter">inscreva-se de novo</a>. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
   });
 }
 
@@ -222,23 +222,43 @@ function origem2(a, e) {
   };
 }
 
-function mailHtml(titulo, corpo) {
-  return (
-    '<div style="background:#faf6f0;padding:24px;font-family:Lora,Georgia,Times New Roman,serif;color:#1c232b"><div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e6ddd0;border-radius:6px;overflow:hidden"><div style="padding:16px 20px;border-bottom:1px solid #e6ddd0"><img src="https://vilareal.online/assets/icon-180.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0"><span style="vertical-align:middle;font-family:Playfair Display,Georgia,Times New Roman,serif;font-size:20px;font-weight:bold;color:#1f2d3d">Vila Real Online</span></div><div style="padding:24px 20px;font-size:16px;line-height:1.55;color:#1c232b"><h1 style="font-family:Playfair Display,Georgia,Times New Roman,serif;font-size:26px;line-height:1.2;margin:0 0 14px;color:#1c232b">' +
-    titulo +
-    "</h1>" +
-    corpo +
-    '</div></div><p style="max-width:520px;margin:12px auto 0;font-size:13px;color:#5a626a;text-align:center">Vila Real Online · <a href="https://vilareal.online" style="color:#5a626a">vilareal.online</a></p></div>'
-  );
+// Os emails da inscrição usam o cabeçalho das edições (30 dez 2026), em tabela e sem imagens de fora:
+// o Outlook bloqueia-as, e o primeiro email tem de se ler inteiro.
+var LETRA_MAIL = "font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;",
+  LETRA_TIT = "font-family:'Playfair Display',Georgia,'Times New Roman',serif;";
+
+function mailHtml(previa, titulo, corpo, rodape) {
+  return `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title><style>@media(max-width:480px){.c{padding-left:22px!important;padding-right:22px!important}}</style></head><body style="margin:0;background:#faf6f0"><div style="display:none;max-height:0;overflow:hidden">${previa}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6f0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e6ddd0;border-radius:6px"><tr><td class="c" style="padding:28px 40px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="${LETRA_TIT}font-size:42px;font-weight:700;line-height:1;color:#1f2d3d;padding-right:14px;border-right:1px solid #e6ddd0">V<span style="color:#b24a2d">.</span></td><td style="padding-left:14px;${LETRA_TIT}font-size:22px;font-weight:700;line-height:1.2;color:#1c232b">Vila Real Online</td></tr></table></td></tr><tr><td class="c" style="padding:26px 40px 32px;${LETRA_MAIL}font-size:17px;line-height:1.55;color:#1c232b"><h1 style="${LETRA_TIT}font-size:30px;font-weight:700;line-height:1.15;margin:0 0 14px;color:#1c232b">${titulo}</h1>${corpo}</td></tr></table><p style="max-width:560px;margin:16px auto 0;${LETRA_MAIL}font-size:13px;line-height:1.6;color:#5a626a;text-align:center">${rodape}</p></td></tr></table></body></html>`;
 }
 
-var BV_URL = "https://vilareal.online/newsletter?utm_source=boasvindas";
+function botaoMail(url, texto) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="background:#b24a2d;border-radius:8px"><a href="${escHtml(url)}" style="display:inline-block;padding:15px 26px;${LETRA_MAIL}font-size:17px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none">${texto}</a></td></tr></table>`;
+}
 
-var RV_URL = "https://vilareal.online/newsletter?utm_source=reenvio";
+// O pedido de confirmação e o único lembrete.
+function mailConfirmacao(url, lembrete) {
+  var o = "três escolhas para a semana em Vila Real e uma história da terra, todas as quintas às 8h, grátis",
+    tit = lembrete ? "Ainda falta confirmar" : "Falta um clique",
+    pedido = lembrete
+      ? "Pediu para receber o Vila Real Online (" + o + "), mas a inscrição ainda não está confirmada."
+      : "Pediu para receber o Vila Real Online: " + o + ".",
+    fim = lembrete
+      ? "É o único lembrete que enviamos. Se mudou de ideias, ou se não foi você, ignore este email: sem confirmar, não fica inscrito."
+      : "Se não foi você que pediu, ignore este email: sem confirmar, não fica inscrito.",
+    p = '<p style="margin:0 0 22px">';
+  return {
+    assunto: lembrete ? "Falta um clique para receber o Vila Real Online" : "Confirme a sua subscrição do Vila Real Online",
+    html: mailHtml(
+      lembrete ? "É só carregar no botão. Não enviamos mais lembretes." : "Depois de confirmar, a próxima edição chega na quinta, às 8h.",
+      tit,
+      p + pedido + "</p>" + botaoMail(url, "Confirmar subscrição") + '<p style="margin:0;font-size:15px;color:#5a626a">' + fim + "</p>",
+      "Vila Real Online · vilareal.online",
+    ),
+    text: `${tit}\n\n${pedido}\n\nConfirme nesta ligação:\n${url}\n\n${fim}\n\nVila Real Online · vilareal.online`,
+  };
+}
 
-var BV_SUBJ = "Boas-vindas ao Vila Real Online";
-
-// Boas-vindas (10 dez 2026): leva as escolhas deste fim de semana e uma pergunta de um clique sobre quem é o leitor.
+// As respostas à pergunta de um clique dos emails enviados até 30 dez 2026 ainda chegam a /perfil.
 var PERFIS = [
   ["residente", "Vive em Vila Real"],
   ["estudante", "Estuda cá"],
@@ -246,7 +266,7 @@ var PERFIS = [
   ["visitante", "Está de visita"],
 ];
 
-async function assinaPerfil(env, id) {
+async function assina(env, fim, id) {
   var k = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(env.SESSION_KEY || env.ADMIN_PASSWORD || ""),
@@ -254,7 +274,7 @@ async function assinaPerfil(env, id) {
     false,
     ["sign"],
   );
-  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("perfil:" + id)))]
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(fim + ":" + id)))]
     .map((t) => t.toString(16).padStart(2, "0"))
     .join("")
     .slice(0, 32);
@@ -281,71 +301,63 @@ async function escolhasFds(env) {
     }));
 }
 
-function boasVindas(ev, perfis) {
-  var p = '<p style="margin:0 0 14px;font-size:17px">';
-  var evHtml = ev.length
-    ? p +
-      "<strong>Para não esperar até quinta, as escolhas deste fim de semana:</strong></p>" +
-      ev
-        .map(
-          (x) =>
-            '<p style="margin:0 0 12px;font-size:16px"><a href="' +
-            escHtml(x.url) +
-            '" style="color:#1f2d3d;font-weight:bold">' +
-            escHtml(x.titulo) +
-            '</a><br><span style="color:#5a626a;font-size:15px">' +
-            escHtml(x.quando) +
-            "</span></p>",
-        )
-        .join("") +
-      '<p style="margin:0 0 22px;font-size:15px"><a href="' +
-      SITE +
-      '/agenda/fim-de-semana?utm_source=boasvindas" style="color:#1f2d3d">Ver a agenda completa do fim de semana</a></p>'
-    : '<p style="margin:22px 0"><a href="' +
-      BV_URL +
-      '" style="background:#1f2d3d;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block">Ler a última edição</a></p>';
-  var pfHtml = perfis
-    ? '<div style="margin:0 0 22px;padding:16px;border-radius:6px;background:#f4ece1">' +
-      '<p style="margin:0 0 12px;font-size:17px"><strong>Uma pergunta, um clique:</strong> qual destas o descreve melhor?</p>' +
-      perfis
-        .map(
-          (x) =>
-            '<a href="' +
-            escHtml(x[2]) +
-            '" style="display:block;margin:0 0 8px;padding:12px 16px;border-radius:6px;background:#ffffff;border:1.5px solid #1f2d3d;color:#1f2d3d;text-decoration:none;font-weight:bold">' +
-            x[1] +
-            "</a>",
-        )
-        .join("") +
-      '<p style="margin:4px 0 0;font-size:14px;color:#5a626a">Ajuda-nos a escolher o que pôr na newsletter. Não é obrigatório.</p></div>'
-    : "";
-  var html = mailHtml(
-    "Obrigado por confirmar!",
-    p +
-      "A sua subscrição está ativa. Todas as quintas-feiras de manhã recebe a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.</p>" +
-      evHtml +
-      pfHtml +
+var BV_SUBJ = "Está dentro: a primeira edição chega na quinta, às 8h";
+
+// Boas-vindas (refeitas a 30 dez 2026): prometem só o que a edição traz, dizem quando chega a primeira, mostram a última
+// e pedem duas coisas que ajudam a edição a não cair nas promoções: guardar o endereço e responder.
+function boasVindas(ev, sair) {
+  var quando = "A primeira edição chega na " + proximaQuinta() + ", às 8h.",
+    promessa =
+      "Todas as quintas recebe três escolhas para a semana em Vila Real, com hora, sítio, preço e se dá para levar os miúdos, e uma história da terra. É grátis, sem política nem polémicas.",
+    guardar =
+      "Guarde newsletter@vilareal.online nos seus contactos. Se este email foi parar às promoções ou ao spam, mova-o para a caixa principal.",
+    responder = "Responda a este email com uma linha: o que lhe faz mais falta saber antes do fim de semana?",
+    ultima = SITE + "/newsletter/ultima",
+    agenda = SITE + "/agenda/fim-de-semana?utm_source=boasvindas",
+    p = '<p style="margin:0 0 16px">',
+    h2 = `<h2 style="${LETRA_TIT}font-size:21px;font-weight:700;line-height:1.25;margin:0 0 12px;color:#1c232b">`,
+    evHtml = ev.length
+      ? '<div style="border-top:1px solid #e6ddd0;padding:22px 0 8px">' +
+        h2 +
+        "Já neste fim de semana</h2>" +
+        ev
+          .map(
+            (x) =>
+              `<p style="margin:0 0 14px"><a href="${escHtml(x.url)}" style="color:#1f2d3d;font-weight:700">${escHtml(x.titulo)}</a><br><span style="color:#5a626a;font-size:15px">${escHtml(x.quando)}</span></p>`,
+          )
+          .join("") +
+        `<p style="margin:0 0 14px;font-size:15px"><a href="${agenda}" style="color:#b24a2d">Ver a agenda do fim de semana</a></p></div>`
+      : "";
+  return [
+    mailHtml(
+      "Entretanto, leia a última edição: são poucos minutos.",
+      "Está dentro!",
       p +
-      '<strong>Conhece alguém que vai gostar?</strong> Reencaminhe-lhe este email ou envie-lhe esta ligação: <a href="' +
-      RV_URL +
-      '" style="color:#1f2d3d">vilareal.online/newsletter</a></p><p style="margin:0;font-size:14px;color:#5a626a">Para sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.</p>',
-  );
-  var text =
-    "Obrigado por confirmar!\n\nA sua subscrição está ativa. Todas as quintas-feiras de manhã recebe a agenda do fim de semana em Vila Real, avisos úteis e novidades do concelho. Só publicamos o que confirmamos na fonte.\n\n" +
-    (ev.length
-      ? "Para não esperar até quinta, as escolhas deste fim de semana:\n\n" +
-        ev.map((x) => "- " + x.titulo + "\n  " + x.quando + "\n  " + x.url).join("\n\n") +
-        "\n\n"
-      : "Ler a última edição: " + BV_URL + "\n\n") +
-    (perfis
-      ? "Uma pergunta, um clique: qual destas o descreve melhor?\n" +
-        perfis.map((x) => "- " + x[1] + ": " + x[2]).join("\n") +
-        "\n\n"
-      : "") +
-    "Conhece alguém que vai gostar? Reencaminhe-lhe este email ou envie-lhe esta ligação: " +
-    RV_URL +
-    "\n\nPara sair, use a ligação de cancelamento que vem em cada edição. Também pode responder a este email a pedir para sair.\n\nVila Real Online · vilareal.online";
-  return [html, text];
+        "<strong>" +
+        quando +
+        "</strong></p>" +
+        '<p style="margin:0 0 22px">' +
+        promessa +
+        "</p>" +
+        botaoMail(ultima, "Ler a última edição") +
+        evHtml +
+        '<div style="border-top:1px solid #e6ddd0;padding:22px 0 0">' +
+        h2 +
+        "Para não perder a de quinta</h2>" +
+        p +
+        guardar +
+        "</p>" +
+        p +
+        responder +
+        '</p><p style="margin:0">Até quinta,<br>Vila Real Online</p></div>',
+      'Recebe este email porque confirmou a subscrição em vilareal.online. · <a href="' + escHtml(sair) + '" style="color:#5a626a">Sair da lista</a>',
+    ),
+    `Está dentro!\n\n${quando}\n\n${promessa}\n\nLer a última edição: ${ultima}\n\n` +
+      (ev.length
+        ? "Já neste fim de semana\n\n" + ev.map((x) => "- " + x.titulo + "\n  " + x.quando + "\n  " + x.url).join("\n\n") + "\n\n"
+        : "") +
+      `Para não perder a de quinta\n\n${guardar}\n\n${responder}\n\nAté quinta,\nVila Real Online\n\nRecebe este email porque confirmou a subscrição em vilareal.online.\nSair da lista: ${sair}`,
+  ];
 }
 
 async function mailBoasVindas(env, row) {
@@ -355,12 +367,83 @@ async function mailBoasVindas(env, row) {
   } catch (x) {
     console.error("boasvindas escolhas", x && x.message);
   }
-  var perfis = null;
-  if (!row.perfil) {
-    var sg = await assinaPerfil(env, row.id);
-    perfis = PERFIS.map((x) => [x[0], x[1], SITE + "/perfil?i=" + row.id + "&p=" + x[0] + "&s=" + sg]);
+  var sair = SITE + "/sair?i=" + row.id + "&s=" + (await assina(env, "sair", row.id));
+  return [...boasVindas(ev, sair), sair];
+}
+
+// Sair da lista a partir do email de boas-vindas (30 dez 2026). As edições usam a ligação do Resend, que só existe nos envios
+// à lista. Abrir a página não tira ninguém: os filtros de email abrem as ligações sozinhos. O POST aceita os dados no
+// endereço, para o botão «Cancelar subscrição» do Gmail (RFC 8058).
+var dadosSair = (g) => [
+  String(g("i") || "").replace(/\D/g, "").slice(0, 12),
+  String(g("s") || "").replace(/[^a-f0-9]/g, "").slice(0, 32),
+];
+
+function paginaSair(titulo, corpo) {
+  return pagina({
+    title: "Sair da newsletter",
+    path: "/sair",
+    noindex: true,
+    body: `<section class="sec t stack"><h1 class="h1">${titulo}</h1>${corpo}</section>`,
+  });
+}
+
+function sairGet(url) {
+  var [i, sg] = dadosSair((k) => url.searchParams.get(k));
+  return i && sg.length === 32
+    ? paginaSair(
+        "Quer mesmo sair?",
+        `<p>Deixa de receber a newsletter das quintas.</p><form method="post" action="/sair"><input type="hidden" name="i" value="${i}"><input type="hidden" name="s" value="${sg}"><button class="btn" type="submit">Sair da lista</button></form>`,
+      )
+    : paginaSair("Ligação incompleta", "<p>Abra a ligação completa que recebeu por email.</p>");
+}
+
+async function sairPost(req, env) {
+  var sp = new URL(req.url).searchParams,
+    f = null;
+  try {
+    f = await req.formData();
+  } catch {}
+  var [i, sg] = dadosSair((k) => (f && f.get(k)) || sp.get(k)),
+    valida = i && sg.length === 32 && sg === (await assina(env, "sair", i)),
+    ok = false;
+  if (valida) {
+    try {
+      var row = await env.DB.prepare("SELECT id, email FROM subscribers WHERE id=?1").bind(+i).first();
+      // Primeiro o Resend, que é quem envia: se falhar, a pessoa vê que não saiu e pode repetir.
+      if (row && (await sairResend(env, row))) {
+        await env.DB.prepare("UPDATE subscribers SET unsubscribed_at=COALESCE(unsubscribed_at, datetime('now')) WHERE id=?1")
+          .bind(row.id)
+          .run();
+        ok = true;
+      }
+    } catch (x) {
+      console.error("sair", x && x.message);
+    }
   }
-  return boasVindas(ev, perfis);
+  return new Response(
+    ok
+      ? paginaSair("Já saiu da lista", '<p>Não volta a receber a newsletter. Se mudar de ideias, pode <a href="/newsletter">inscrever-se de novo</a>.</p>')
+      : valida
+        ? paginaSair("Não foi possível sair da lista", "<p>Tente de novo dentro de uns minutos. Se voltar a falhar, responda ao email a pedir para sair.</p>")
+        : paginaSair("Esta ligação não é válida", "<p>Abra a ligação completa que recebeu por email.</p>"),
+    { status: ok ? 200 : valida ? 502 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
+async function sairResend(env, row) {
+  if (!env.RESEND_CONTACTS_KEY) {
+    // Sem chave, só se aceita em ensaio: no site no ar, a falta dela é uma falha.
+    if (env.RESEND_KEY) console.error("sair", row.id, "falta o secret RESEND_CONTACTS_KEY");
+    return !env.RESEND_KEY;
+  }
+  var r = await fetch("https://api.resend.com/contacts/" + encodeURIComponent(row.email), {
+    method: "PATCH",
+    headers: { authorization: "Bearer " + env.RESEND_CONTACTS_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ unsubscribed: true }),
+  });
+  if (!r.ok) console.error("sair resend", row.id, r.status);
+  return r.ok;
 }
 
 function perfilGet(url) {
@@ -389,7 +472,7 @@ async function perfilPost(req, env) {
     sg = String((f && f.get("s")) || ""),
     nome = (PERFIS.find((x) => x[0] === pf) || [])[1],
     ok = false;
-  if (i && nome && sg.length === 32 && sg === (await assinaPerfil(env, i))) {
+  if (i && nome && sg.length === 32 && sg === (await assina(env, "perfil", i))) {
     var r = await env.DB.prepare(
       "UPDATE subscribers SET perfil=?2 WHERE id=?1 AND confirmado_em IS NOT NULL AND unsubscribed_at IS NULL",
     )
@@ -410,7 +493,7 @@ async function perfilPost(req, env) {
   );
 }
 
-async function enviaEmail(env, to, subj, html, text, tag, id) {
+async function enviaEmail(env, to, subj, html, text, tag, id, sair) {
   if (!env.RESEND_KEY) {
     console.log("ensaio-email", tag, "id", id, subj);
     return true;
@@ -428,6 +511,7 @@ async function enviaEmail(env, to, subj, html, text, tag, id) {
       subject: subj,
       html: html,
       text: text,
+      ...(sair && { headers: { "List-Unsubscribe": "<" + sair + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }),
       tags: [
         {
           name: "tipo",
@@ -452,7 +536,7 @@ async function posConfirm(env, row) {
     var m = await mailBoasVindas(env, row),
       ok = false;
     try {
-      ok = await enviaEmail(env, row.email, BV_SUBJ, m[0], m[1], "boasvindas", row.id);
+      ok = await enviaEmail(env, row.email, BV_SUBJ, m[0], m[1], "boasvindas", row.id, m[2]);
     } catch (x) {
       console.error("boasvindas envio", x && x.message);
     }
@@ -462,10 +546,12 @@ async function posConfirm(env, row) {
   }
 }
 
+// Corre uma vez por dia, às 7h05 UTC. Com 12 horas, quem se inscreve à tarde recebe o lembrete na manhã seguinte (eram 48
+// até 30 dez 2026: quem vem de um anúncio já não se lembrava do pedido).
 async function lembretes(env) {
   try {
     var r = await env.DB.prepare(
-        "SELECT id, email, token FROM subscribers WHERE confirmado_em IS NULL AND unsubscribed_at IS NULL AND lembrete_em IS NULL AND token IS NOT NULL AND confirm_enviado_em IS NOT NULL AND confirm_enviado_em<=datetime('now','-48 hours') AND confirm_enviado_em>datetime('now','-14 days') ORDER BY id LIMIT 20",
+        "SELECT id, email, token FROM subscribers WHERE confirmado_em IS NULL AND unsubscribed_at IS NULL AND lembrete_em IS NULL AND token IS NOT NULL AND confirm_enviado_em IS NOT NULL AND confirm_enviado_em<=datetime('now','-12 hours') AND confirm_enviado_em>datetime('now','-14 days') ORDER BY id LIMIT 20",
       ).all(),
       n = 0;
     for (var s of r.results || []) {
@@ -478,7 +564,7 @@ async function lembretes(env) {
       var ok = false;
       try {
         ok = env.RESEND_KEY
-          ? await sendConfirm(env, s.email, s.token, "Falta um clique para receber o Vila Real Online")
+          ? await sendConfirm(env, s.email, s.token, true)
           : (console.log("ensaio-lembrete id", s.id), true);
       } catch (x) {
         console.error("lembrete envio", x && x.message);
@@ -567,6 +653,7 @@ async function alertaContacto(env, row, erro) {
 export {
   lembretes,
   mailBoasVindas,
+  mailConfirmacao,
   nlForm,
   origem,
   origem2,
@@ -576,4 +663,6 @@ export {
   perfilPost,
   posConfirm,
   proximaQuinta,
+  sairGet,
+  sairPost,
 };
