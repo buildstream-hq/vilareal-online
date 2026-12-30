@@ -32,7 +32,7 @@ function pagina({
 <meta property="og:site_name" content="Vila Real Online"><meta property="og:locale" content="pt_PT"><meta property="og:type" content="${r.type || "website"}">
 <meta property="og:title" content="${escHtml(r.title || e || "Vila Real Online")}"><meta property="og:description" content="${escHtml(m)}"><meta property="og:url" content="${escHtml(f)}">
 <meta property="og:image" content="${escHtml(b)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="icon" href="/assets/logo.svg?v=${VERSAO_ASSETS}" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png?v=${VERSAO_ASSETS}">
 <link rel="preload" href="/assets/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/playfair-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
 ${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav>`}
@@ -43,7 +43,8 @@ ${a === "/mapa" || c ? "" : rodape()}
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "31";
+// O ícone também leva a versão: o navegador guarda-o um ano e mostrava o antigo, em bordô (30 dez 2026).
+var VERSAO_ASSETS = "32";
 
 var waToken = "";
 
