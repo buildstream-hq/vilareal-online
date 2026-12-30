@@ -95,7 +95,7 @@ main>.wrap{max-width:none;padding:0}main>.wrap>*,main>.wrap:not(.wide)>*{max-wid
 .nx-e{display:grid;grid-template-columns:44px minmax(0,1fr);margin-top:30px}.nx-n{font:700 30px/1 var(--serif);font-variant-numeric:lining-nums;color:#b24a2d}
 .nx-t .nx-k{margin:0 0 6px;font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#b24a2d}
 .nx-t h3{margin:0 0 10px;font-size:23px;line-height:1.22}
-.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
+.nx-t img{display:block;width:100%;height:auto;margin:14px 0 18px;border-radius:4px}.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
 .nx-t .nx-pr{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
 .nx-f{background:#16212d;color:#b9c2cc;padding:28px 20px 36px;font-size:15px}.nx-f>*{max-width:560px;margin-left:auto;margin-right:auto}.nx-f a{color:#fff}
 .nx-f summary{padding:10px 0;cursor:pointer}
