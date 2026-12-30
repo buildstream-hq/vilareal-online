@@ -37,11 +37,11 @@ var SUBTITULO =
 var SUBTITULOS_ANUNCIO = {
   quinta: {
     texto:
-      "Um email com as nossas escolhas: a que horas, quanto custa e se dá para levar os miúdos. Lê-se em três minutos e é grátis.",
+      "Um email com as nossas escolhas: a que horas, quanto custa e se dá para levar os miúdos. Três minutos, grátis.",
   },
   frigorifico: {
     texto:
-      "A «Mátria» a 22 e 23 de janeiro, a «Ornitópera» a 30. As próximas datas seguem por email, todas as quintas. É grátis.",
+      "A «Mátria» a 22 e 23 de janeiro, a «Ornitópera» a 30. As próximas datas vão por email, à quinta. Grátis.",
     ate: "2027-01-30",
   },
 };
