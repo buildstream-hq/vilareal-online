@@ -36,7 +36,7 @@ function pagina({
 <link rel="preload" href="/assets/lora-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/playfair-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
 ${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav>`}
-${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}</a><a class="top-nl" href="/newsletter">Receber</a></div>`}</div></header>
+${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}<span>Menu</span></a>${a === "/obrigado" ? "" : `<a class="top-nl${a === "/" ? " o" : ""}" href="/newsletter">Newsletter</a>`}</div>`}</div></header>
 <main id="conteudo"><div class="${a === "/mapa" || a === "/" ? "" : "wrap" + (largo(a) ? " wide" : "")}">${s}</div></main>
 ${a === "/mapa" || c ? "" : rodape()}
 <script defer src="/assets/app.js?v=${VERSAO_ASSETS}"><\/script>${waToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${waToken}"}'><\/script>` : ""}
@@ -75,7 +75,7 @@ function rodape() {
 var tagExemplo = (e) => (e ? '<span class="tag ex">Exemplo</span>' : "");
 
 // «Desde 7 € (caminhada grátis até aos 12 anos)» não é um evento grátis: havendo um valor em euros, mostra-se o preço.
-var eGratis = (e) => /gr[a\u00e1]t|livre|^0\s*\u20ac?$/i.test(e || "") && !/[1-9]\d*(?:[.,]\d+)?\s*\u20ac/.test(e);
+var eGratis = (e) => /gr[a\u00e1]t|livre|^0\s*\u20ac?$/i.test(e || "") && !/\u20ac\s*\d|(?:[1-9]\d*(?:[.,]\d+)?|0[.,]\d*[1-9]\d*)\s*(?:\u20ac|eur)/i.test(e);
 
 var tagPreco = (e) =>
   e
@@ -88,11 +88,11 @@ var tagPreco = (e) =>
 // aprovada em /newsletter a 28 dez 2026; o texto guardado em consent_text é o mesmo.
 // O botão tem de ser filho direto do formulário: o app.js põe a verificação antirrobô imediatamente antes dele.
 function formNewsletter(id, origem) {
-  return `<form class="nf" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nf-s">Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique. <a href="/privacidade">Política de privacidade</a></p></form>`;
+  return `<form class="nf" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="nome@exemplo.pt" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique. <a href="/privacidade">Política de privacidade</a></p></form>`;
 }
 
-function caixaNewsletter(e = "Todas as quintas, o que vale a pena fazer em Vila Real", o = "nl", a = "") {
-  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra, sem política, crime nem polémicas. <a href="/newsletter/ultima">Leia a última edição</a>.</p>${formNewsletter(o, a || o)}</div></section>`;
+function caixaNewsletter(e = "Todas as quintas, o que vale a pena fazer em Vila Real", o = "nl", a = "", ultima = true) {
+  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra, sem política nem polémicas.${ultima ? ' <a href="/newsletter/ultima">Leia a última edição</a>.' : ""}</p>${formNewsletter(o, a || o)}</div></section>`;
 }
 
 var newsletterCurta = (e = "A agenda de Vila Real, às quintas no seu email") =>
@@ -126,7 +126,7 @@ var caixaFonte = (e, o, a = "Confirmado a") => {
 var linkDirecoes = (e, o, a) =>
   e && o
     ? `https://www.google.com/maps/dir/?api=1&destination=${+e},${+o}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/vila real$/i.test(a || "") ? a : (a || "") + ", Vila Real")}`;
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/\bvila real\b/i.test(a || "") ? a : [a, "Vila Real"].filter(Boolean).join(", "))}`;
 
 var MAPLIBRE_HEAD =
   '<link rel="stylesheet" href="/assets/maplibre-gl.css"><script defer src="/assets/maplibre-gl.js"><\/script>';
