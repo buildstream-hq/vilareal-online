@@ -12,8 +12,8 @@ const FB = "https://www.facebook.com/profile.php?id=61596562753805";
 // Títulos e descrições por página (só afirmações que o conteúdo da página cumpre)
 const META = {
   "/": [
-    "Vila Real hoje: agenda, farmácia de serviço e guia útil",
-    "O que se passa em Vila Real hoje: agenda de eventos, farmácia de serviço, avisos, negócios locais e guia para estudantes da UTAD. Grátis e atualizado todos os dias.",
+    "O que vale a pena fazer em Vila Real, todas as quintas",
+    "A newsletter gratuita do concelho de Vila Real: três escolhas para a semana, com hora, sítio e preço, e uma história da terra. Veja também a agenda completa.",
   ],
   "/agenda": [
     "Agenda de Vila Real: concertos, teatro e eventos",
@@ -1920,19 +1920,6 @@ const app = {
       rw = rw.on("main#conteudo", {
         element(e) {
           e.append(PRIV_CORR, { html: true });
-        },
-      });
-    if (homeDm)
-      rw = rw.on("main#conteudo", {
-        element(e) {
-          e.append(
-            '<section class="sec"><p class="s14 sub">Dados atualizados a <time datetime="' +
-              homeDm.iso +
-              '">' +
-              homeDm.txt +
-              "</time>.</p></section>",
-            { html: true },
-          );
         },
       });
     if (blocks.length)

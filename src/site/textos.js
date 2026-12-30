@@ -1,19 +1,18 @@
 // Páginas de texto: menu, sobre, privacidade, termos e cookies.
 import { EMAIL_CONTACTO } from "./base.js";
 import { icone } from "./icones.js";
-import { pagina } from "./layout.js";
+import { caixaNewsletter, pagina } from "./layout.js";
 
 function paginaMenu() {
   let o = `<h1 class="sr">Menu</h1><form class="sec t" action="/pesquisa" method="get" role="search"><div class="search-form"><input class="inp" type="search" name="q" placeholder="Pesquisar no site" aria-label="Pesquisar no site" enterkeyhint="search"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Pesquisar">${icone("search", 22)}</button></div></form><nav class="menu-nav" aria-label="Menu">${[
     ["/", "house", "Início"],
     ["/agenda", "calendar-days", "Agenda"],
-    ["/natal", "calendar-days", "Natal em Vila Real 2026"],
+    ["/#edicoes", "file-text", "Edições anteriores"],
     ["/util", "info", "Guia útil"],
     ["/negocios", "store", "Negócios"],
     ["/mapa", "map", "Mapa"],
     ["/estudantes", "graduation-cap", "Estudantes"],
-    ["/negocios/adicionar", "plus", "Adicionar um negócio"],
-    ["/sobre", "mail", "Sobre e contacto"],
+    ["/sobre", "users", "Sobre e contacto"],
   ]
     .map(
       ([a, t, s]) =>
@@ -31,18 +30,19 @@ function paginaMenu() {
   });
 }
 
-var paginaTexto = (e, o, a) =>
+var paginaTexto = (e, o, a, fim = "") =>
   pagina({
     title: e,
     path: o,
-    body: `<section class="sec t"><h1 class="h1">${e}</h1></section><section class="sec prose" style="padding-top:16px">${a}</section>`,
+    body: `<section class="sec t"><h1 class="h1">${e}</h1></section><section class="sec prose" style="padding-top:16px">${a}</section>${fim}`,
   });
 
 var paginaSobre = () =>
   paginaTexto(
     "Sobre e contacto",
     "/sobre",
-    `<p>O <strong>Vila Real Online</strong> junta num só sítio o que se passa em Vila Real, o que precisa de saber no dia a dia e onde encontrar o que procura: agenda, guia útil, negócios locais e vida de estudante.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémica: só o que é útil e positivo para quem vive, estuda ou visita o concelho de Vila Real.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Os negócios enviados pelos leitores são revistos antes de publicar.</li></ul>\n<h2>Contacto</h2><p>Para sugestões, correções, eventos ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="https://www.facebook.com/profile.php?id=61596562753805" rel="noopener">Facebook</a>.</p>`,
+    `<p>O <strong>Vila Real Online</strong> é uma newsletter gratuita sobre o concelho de Vila Real. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a agenda completa e um guia útil, com a farmácia de serviço, os contactos e os avisos.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémica: escrevemos sobre o que há para fazer e sobre histórias do concelho.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Quando a hora ou o preço não foram anunciados, dizemo-lo.</li></ul>\n<h2>Contacto</h2><p>Para sugestões, correções, eventos ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="https://www.facebook.com/profile.php?id=61596562753805" rel="noopener">Facebook</a>.</p>`,
+    caixaNewsletter(void 0, "sobre"),
   );
 
 var paginaPrivacidade = () =>

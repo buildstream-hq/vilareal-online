@@ -23,16 +23,16 @@ var FONTES_WOFF2 = {
     `${FONTSOURCE}/playfair-display@5.3.1/files/playfair-display-latin-700-normal.woff2`,
     "font/woff2",
   ],
-  "/assets/lora-400.woff2": [
-    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-400-normal.woff2`,
+  "/assets/inter-400.woff2": [
+    `${FONTSOURCE}/inter@5.3.2/files/inter-latin-400-normal.woff2`,
     "font/woff2",
   ],
-  "/assets/lora-600.woff2": [
-    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-600-normal.woff2`,
+  "/assets/inter-600.woff2": [
+    `${FONTSOURCE}/inter@5.3.2/files/inter-latin-600-normal.woff2`,
     "font/woff2",
   ],
-  "/assets/lora-700.woff2": [
-    `${FONTSOURCE}/lora@5.3.1/files/lora-latin-700-normal.woff2`,
+  "/assets/inter-700.woff2": [
+    `${FONTSOURCE}/inter@5.3.2/files/inter-latin-700-normal.woff2`,
     "font/woff2",
   ],
   "/assets/plexmono-500.woff2": [

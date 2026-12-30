@@ -14,11 +14,11 @@ import {
   somarDias,
 } from "./base.js";
 import { icone } from "./icones.js";
-import { caixaNewsletter, linkDirecoes, miniData, pagina } from "./layout.js";
+import { caixaNewsletter, linkDirecoes, miniData, pagina, telLinks } from "./layout.js";
 import { negTodos } from "./negocios.js";
 
 var GUIA_SECCOES = [
-  ["/util/farmacias", "pill", "Farmácias", "Farmácia de serviço e a escala"],
+  ["/util/farmacias", "pill", "Farmácias", "Farmácia de serviço hoje e contactos"],
   ["/util/saude", "hospital", "Saúde e urgências", "Hospital, SNS 24 e emergência"],
   ["/util/autocarros", "bus", "Autocarros", "App UrbVR, horários e bilhetes"],
   ["/util/loja-do-cidadao", "landmark", "Loja do Cidadão", "Morada, horário e serviços"],
@@ -58,7 +58,7 @@ async function paginaUtil(env, o = "") {
       p = `<section class="sec t"><h1 class="h1">Guia útil</h1><p class="lead">O essencial do dia a dia em Vila Real, sempre atualizado.</p>${await caixaFarmacia(env, escalaData())}</section>
 <section class="sec" style="padding-top:16px">${SOS_HTML}</section>\n<section class="sec"><h2 class="h2">Serviços e contactos</h2><div class="mt6">${GUIA_SECCOES.map(([m, f, b, L]) => `<a class="list-row" href="${m}"><span class="ibox v lg">${icone(f)}</span><span class="grow"><span class="b17">${b}<span class="sr">. </span></span><span class="s15 sub">${L}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>
 ${avisosHome(d)}
-${caixaNewsletter("Receba os avisos da semana no seu email", "util")}`;
+${caixaNewsletter(void 0, "util")}`;
     return pagina({
       title: "Guia útil",
       desc: "Farmácia de serviço, urgências, autocarros, Loja do Cidadão, cortes e contactos úteis em Vila Real.",
@@ -143,7 +143,7 @@ ${safeUrl(p.fonte_url) ? `<span class="s14 sub">Fonte: <a href="${escHtml(safeUr
         return `${SOS_HTML}<div id="ct-lista"><div class="f mt14" hidden><label class="lbl" for="ct-q">Procurar um contacto</label><input class="inp" id="ct-q" type="search" data-filtro="ct-lista" placeholder="Ex.: GNR, hospital, água, Mateus" autocomplete="off" enterkeyhint="search"><p class="s15 sub" aria-live="polite" data-fconta></p></div><nav class="mt14" aria-label="Secções" style="display:flex;flex-wrap:wrap;gap:8px" data-fnav>${GG.map(([k, t, L]) => `<a class="chip" style="text-decoration:none" href="#${k}">${t} <span style="opacity:.7">${L.length}</span></a>`).join("")}</nav>${GG.map(([k, t, L]) => `<section data-fg><h2 class="h2 mt20" id="${k}" style="scroll-margin-top:80px">${t}</h2><div class="stack mt14">${r(L)}</div></section>`).join("")}</div>`;
       })()));
   else return null;
-  let h = `${t}<section class="sec" style="padding-top:12px"><h1 class="h1">${escHtml(i)}</h1><div class="mt16">${c}</div></section>${caixaNewsletter("Receba os avisos da semana no seu email", "util-" + o)}`;
+  let h = `${t}<section class="sec" style="padding-top:12px"><h1 class="h1">${escHtml(i)}</h1><div class="mt16">${c}</div></section>${caixaNewsletter(void 0, "util-" + o)}`;
   return pagina({
     title: n,
     path: `/util/${o}`,
@@ -238,6 +238,30 @@ function avisosHome(r) {
   );
 }
 
+// Uma linha cada, para o início: quem vem pela farmácia ou por um corte de estrada encontra-o sem mosaicos.
+async function farmaciaLinha(env) {
+  var a = await dbPrimeira(
+    env,
+    "SELECT nome, telefone FROM farmacias_servico WHERE data=?1 ORDER BY id DESC LIMIT 1",
+    escalaData(),
+  );
+  return a
+    ? '<p>Farmácia de serviço agora: <a href="/util/farmacias">' +
+        escHtml(a.nome) +
+        "</a>" +
+        (a.telefone ? ", " + telLinks(escHtml(a.telefone)) : "") +
+        ".</p>"
+    : "";
+}
+
+function avisosAlerta(r) {
+  return r
+    .filter((x) => nivelAviso(x) === "alerta")
+    .slice(0, 2)
+    .map((x) => '<p>Aviso: <a href="/util/avisos">' + escHtml(x.titulo) + "</a>.</p>")
+    .join("");
+}
+
 async function avisosPagina(env, d) {
   var al = d.filter((x) => nivelAviso(x) === "alerta"),
     inf = d.filter((x) => nivelAviso(x) !== "alerta"),
@@ -273,4 +297,4 @@ async function avisosPagina(env, d) {
 var GUIAFONTES =
   '<p class="s14 sub mt16">Fontes: <a href="https://comunicacao.sas.utad.pt/Media/Default/Alojamento/2026_27/Despacho_RT_18_2026_Reg_RU.pdf" rel="noopener" target="_blank">SASUTAD</a> (residências), <a href="https://www.portaldasfinancas.gov.pt" rel="noopener" target="_blank">Portal das Finanças</a> (recibos de renda), <a href="https://www.sns24.gov.pt" rel="noopener" target="_blank">SNS 24</a>, <a href="https://www.gov.pt" rel="noopener" target="_blank">gov.pt</a> e <a href="https://www.urbanosvilareal.pt" rel="noopener" target="_blank">Urbanos de Vila Real</a>. Revisto a 30 de novembro de 2026.</p>';
 
-export { GUIAFONTES, avisosHome, paginaUtil };
+export { GUIAFONTES, avisosAlerta, avisosHome, farmaciaLinha, paginaUtil };
