@@ -15,7 +15,7 @@ const IG = "https://www.instagram.com/vilareal.online/";
 const META = {
   // O nome vem primeiro no título: é por ele que nos procuram e há uma associação homónima (30 dez 2026).
   "/": [
-    "Vila Real Online: newsletter e agenda de Vila Real",
+    "Vila Real Online: newsletter grátis e agenda da semana",
     "A newsletter gratuita do concelho de Vila Real: três escolhas para a semana, com hora, sítio e preço, e uma história da terra. Veja também a agenda completa.",
   ],
   "/agenda": [
