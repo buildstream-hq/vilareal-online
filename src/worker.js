@@ -36,6 +36,7 @@ async function sitemap(env) {
       "/agenda",
       "/agenda/hoje",
       "/agenda/fim-de-semana",
+      "/agenda/teatro-de-vila-real",
       "/natal",
       "/util",
       "/util/farmacias",
@@ -166,7 +167,7 @@ Sitemap: ${SITE}/sitemap.xml
         let n = t.slice(8);
         if (n.endsWith(".ics")) return (await ficheiroIcs(env, n.slice(0, -4))) || pagina404();
         r =
-          ["hoje", "amanha", "fim-de-semana"].includes(n) || n.startsWith("categoria/")
+          ["hoje", "amanha", "fim-de-semana", "teatro-de-vila-real"].includes(n) || n.startsWith("categoria/")
             ? await paginaAgenda(env, a, n)
             : await paginaEvento(env, n);
       } else

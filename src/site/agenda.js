@@ -48,6 +48,10 @@ import {
 } from "./layout.js";
 import { nlForm } from "./newsletter.js";
 
+// Página do Teatro (30 dez 2026): a programação que está na agenda, numa página só. Enche-se sozinha.
+const TEATRO = "teatro-de-vila-real",
+  noTeatro = (x) => /teatro (municipal )?de vila real/i.test(x.local || "");
+
 async function paginaAgenda(env, url, a = "") {
   let t = dataLisboa(),
     s = t,
@@ -59,6 +63,7 @@ async function paginaAgenda(env, url, a = "") {
   if (a === "hoje") ((r = t), (i = "hoje"), (n = "O que fazer hoje em Vila Real"));
   else if (a === "amanha") ((s = r = somarDias(t, 1)), (i = "amanha"), (n = "O que fazer amanhã em Vila Real"));
   else if (a === "fim-de-semana") (([s, r] = fimDeSemana(t)), (i = "fds"), (n = "O que fazer em Vila Real este fim de semana"));
+  else if (a === TEATRO) ((i = "teatro"), (n = "Teatro de Vila Real: programação"));
   else if (a.startsWith("categoria/")) {
     if (((c = porSlug(CATEGORIAS_EVENTOS, a.slice(10))), !c)) return null;
     n = `Agenda: ${c} em Vila Real`;
@@ -78,6 +83,7 @@ async function paginaAgenda(env, url, a = "") {
   let sab = i === "fds" && r > s ? somarDias(r, -1) : s,
     sexta = ($) => sab > s && $.inicio <= s && (!$.fim || $.fim >= s) && (!horEv($) || /-(1[89]|2\d):/.test(horEv($)[4]));
   f = f.filter(($) => !evLongo($) || diasAbertos($, sab, r) || sexta($));
+  if (i === "teatro") f = f.filter(noTeatro);
   let ag = agoraLisboa().min;
   f = f.filter(
     ($) => !($.inicio === t && (!$.fim || $.fim === $.inicio) && $.hora && paraMinutos($.hora) + 150 < ag),
@@ -93,7 +99,8 @@ async function paginaAgenda(env, url, a = "") {
     let O = $.inicio < s ? s : $.inicio;
     (b[O] ||= []).push($);
   }
-  if (i && !c && !d) lead = resumoDatas(s, r, f.filter(($) => !evLongo($))) || lead;
+  if (i === "teatro") lead = resumoTeatro(f.filter(($) => !evLongo($))) || "A programação do Teatro Municipal de Vila Real, espetáculo a espetáculo.";
+  else if (i && !c && !d) lead = resumoDatas(s, r, f.filter(($) => !evLongo($))) || lead;
   let L = a && !a.startsWith("categoria/") ? `/agenda/${a}` : "/agenda",
     j = ($) => {
       let O = new URLSearchParams();
@@ -112,7 +119,9 @@ async function paginaAgenda(env, url, a = "") {
       {
         g: d,
       },
-    )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda' + j({ g: d }) + '">Todas as datas</a>' : ""}</div>
+    )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a><a class="chip" href="/agenda/${TEATRO}${j({
+      g: d,
+    })}"${i === "teatro" ? ' aria-current="true"' : ""}>No Teatro</a>${i ? '<a class="chip" href="/agenda' + j({ g: d }) + '">Todas as datas</a>' : ""}</div>
 <form method="get" action="${L}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:14px">${d ? '<input type="hidden" name="gratis" value="1">' : ""}
 <div class="f grow" style="min-width:210px"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
 <a class="chip" style="height:48px" href="${L}${j({
@@ -135,7 +144,7 @@ ${
         .join("")
     : `<section class="sec"><p class="empty">${c || d ? `Não há eventos${d ? " grátis" : ""}${c ? ` na categoria ${escHtml(c)}` : ""} nestas datas. <a href="${L}">Tirar os filtros</a> ou ver <a href="/agenda">a agenda completa</a>.` : 'Ainda não há eventos publicados para estas datas. Experimente <a href="/agenda">todas as datas</a>.'}</p></section>`
 }
-${tambemADecorrer(LG)}
+${tambemADecorrer(LG)}${i === "teatro" ? infoTeatro() : ""}
 <section class="sec"><p class="s15" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${icone("calendar-plus", 20)} <a href="webcal://vilareal.online/agenda.ics">Subscrever a agenda no seu calendário</a> <span class="sub">(atualiza-se sozinha)</span></p></section>\n<section class="sec"><p class="s15 sub">Falta aqui um evento? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Evento para a agenda")}">Envie-nos por email.</a></p></section>
 ${(i === "fds" && f.length - LG.length > 1) || ((Object.keys(b).length || LG.length) && MIDF) ? "" : caixaNewsletter(void 0, "agenda")}`;
   return pagina({
@@ -145,6 +154,18 @@ ${(i === "fds" && f.length - LG.length > 1) || ((Object.keys(b).length || LG.len
     tab: "agenda",
     body: ia,
   });
+}
+
+function resumoTeatro(evs) {
+  if (!evs.length) return "";
+  let nomes = evs.slice(0, 3).map((x) => `${x.titulo} (${dataCurta(x.inicio)})`),
+    lista = nomes.length > 1 ? nomes.slice(0, -1).join("; ") + " e " + nomes.at(-1) : nomes[0];
+  return `A seguir no Teatro Municipal de Vila Real: ${lista}.`;
+}
+
+// Bilheteira: dados da página do Teatro, conferidos a 30 dez 2026.
+function infoTeatro() {
+  return `<section class="sec"><h2 class="h2">Bilhetes e bilheteira</h2><p class="mt6">Teatro Municipal de Vila Real, Alameda de Grasse, 5000-703 Vila Real. Bilheteira: <a href="tel:259320000">259 320 000</a>. Segunda das 14h00 às 20h00, terça a sábado das 14h00 às 22h00; fecha aos domingos e feriados. Os bilhetes também se compram na <a href="https://www.ticketline.pt/salas/sala/113" rel="noopener" target="_blank">Ticketline</a>.</p><p class="mt6 s14 sub">Fonte: <a href="https://www.teatrodevilareal.com" rel="noopener" target="_blank">Teatro de Vila Real</a>, conferido a 30 de dezembro de 2026. O Vila Real Online não pertence ao Teatro. As sessões só para escolas não entram nesta lista.</p></section>`;
 }
 
 // Uma frase com datas e nomes, tirada da agenda, para quem lê e para quem cita (30 dez 2026).
@@ -215,7 +236,7 @@ async function paginaEvento(env, o) {
     h = `
 <div class="back"><a href="/agenda">${icone("chevron-left", 20)}<span>Agenda</span></a></div>
 <section class="sec" style="padding-top:14px;gap:10px;display:flex;flex-direction:column"><div class="tags">${a.categoria ? `<span class="tag">${escHtml(a.categoria)}</span>` : ""}${tagExemplo(a.exemplo)}</div><h1 class="h1">${escHtml(a.titulo)}</h1></section>${pas ? passadoBanner(a, px.length) + pxHtml(px) + ctaEvento2(a, "evento-passado") : ""}\n<section class="info-card" aria-label="Quando, onde e preço">\n<div>${icone("calendar-days")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(dataLonga(a.inicio))}${a.fim && a.fim !== a.inicio ? ` a ${escHtml(dataLonga(a.fim).toLowerCase())}` : ""}</span>${horaFicha(a)}</div></div>
-${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a></div></div>` : ""}
+${a.local ? `<div>${icone("map-pin")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.local)}</span><a class="s15 link44" style="font-weight:600" href="${linkDirecoes(a.lat, a.lng, a.local)}" rel="noopener" target="_blank">Como chegar</a>${noTeatro(a) ? `<a class="s15 link44" style="font-weight:600" href="/agenda/${TEATRO}">Programação do Teatro</a>` : ""}</div></div>` : ""}
 ${a.preco ? `<div>${icone("ticket")}<div class="grow"><span style="font-weight:700;line-height:1.3">${escHtml(a.preco)}</span></div></div>` : ""}\n</section>\n${esg ? ctaEvento2(a, "evento-esgotado") : ""}<section class="sec stack acoes" style="padding-top:16px" aria-label="Ações"${pas ? " hidden" : ""}>
 ${safeUrl(a.bilhetes) && !/esgotad/i.test(a.preco || "") ? `<a class="btn" href="${escHtml(safeUrl(a.bilhetes))}" rel="noopener" target="_blank">${icone("ticket", 20)}<span>${a.categoria === "Desporto e ar livre" || eGratis(a.preco) ? "Inscrever-se" : "Comprar bilhetes"}</span></a>` : ""}${esg ? "" : `<a class="btn${safeUrl(a.bilhetes) ? " o" : ""}" href="/agenda/${escHtml(a.slug)}.ics">${icone("calendar-plus", 20)}<span>Guardar no calendário</span></a>`}<div>${i.btn}${i.menu}</div></section>
 ${gz && !esg ? ctaEvento2(a, "evento-google") : ""}${a.descricao ? `<section class="sec stack" style="padding-top:24px"><h2 class="h2">Sobre o evento</h2><p style="line-height:1.55">${telLinks(escHtml(a.descricao))}</p></section>` : ""}
