@@ -25,7 +25,7 @@ import {
 } from "./site/layout.js";
 import { dadosMapa, paginaMapa } from "./site/mapa.js";
 import { negTodos, paginaAdicionarNegocio, paginaNegocio, paginaNegocios, pfNeg } from "./site/negocios.js";
-import { paginaNewsletter, paginaObrigado, perfilGet, perfilPost, sairGet, sairPost } from "./site/newsletter.js";
+import { anuncioDe, paginaNewsletter, paginaObrigado, perfilGet, perfilPost, sairGet, sairPost } from "./site/newsletter.js";
 import { pesquisa } from "./site/pesquisa.js";
 import { paginaCookies, paginaMenu, paginaPrivacidade, paginaSobre, paginaTermos } from "./site/textos.js";
 import { paginaUtil } from "./site/util.js";
@@ -183,7 +183,7 @@ Sitemap: ${SITE}/sitemap.xml
                   : t === "/estudantes" || t.startsWith("/estudantes/")
                     ? (r = await paginaEstudantes(env, a, t.slice(12)))
                     : t === "/newsletter" || t.startsWith("/newsletter/")
-                      ? (r = await paginaNewsletter(env, t.slice(12)))
+                      ? (r = await paginaNewsletter(env, t.slice(12), anuncioDe(a)))
                       : t === "/confirmar"
                         ? (r = confGet(a))
                         : t === "/perfil"

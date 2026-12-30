@@ -4,6 +4,7 @@
 import inner, { lembretes, negSnap } from "./worker.js";
 import { agentes } from "./agentes.js";
 import { caixaNewsletter, largo } from "./site/layout.js";
+import { anuncioDe } from "./site/newsletter.js";
 
 const SITE = "https://vilareal.online";
 const BRAND = "Vila Real Online";
@@ -403,6 +404,8 @@ function cacheKey(url, md) {
     .filter((x) => KEEP.has(x))
     .sort()
     .forEach((x) => k.searchParams.set(x, (url.searchParams.get(x) || "").slice(0, 100)));
+  const an = anuncioDe(url);
+  if (an) k.searchParams.set("__an", an);
   if (md) k.searchParams.set("__fmt", "md");
   return new Request(k.toString(), { method: "GET" });
 }
