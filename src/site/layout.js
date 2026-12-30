@@ -37,7 +37,7 @@ function pagina({
 <link rel="preload" href="/assets/inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/playfair-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
 ${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav>`}
-${c ? "" : h ? `<a class="menu-btn" href="/" data-back aria-label="Fechar">${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}<span>Menu</span></a>${a === "/obrigado" ? "" : `<a class="top-nl${a === "/" ? " o" : ""}" href="/newsletter">Newsletter</a>`}</div>`}</div></header>
+${c ? "" : h ? `<a class="menu-btn" href="/" data-back aria-label="Fechar">${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}<span>Menu</span></a>${["/obrigado", "/confirmar", "/sair"].includes(a) ? "" : `<a class="top-nl${a === "/" ? " o" : ""}" href="/newsletter">Newsletter</a>`}</div>`}</div></header>
 <main id="conteudo"><div class="${a === "/mapa" || a === "/" ? "" : "wrap" + (largo(a) ? " wide" : c ? "" : " col")}">${s}</div></main>
 ${a === "/mapa" || c ? "" : rodape()}
 <script defer src="/assets/app.js?v=${VERSAO_ASSETS}"><\/script>${waToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${waToken}"}'><\/script>` : ""}
@@ -45,7 +45,7 @@ ${a === "/mapa" || c ? "" : rodape()}
 }
 
 // O ícone também leva a versão: o navegador guarda-o um ano e mostrava o antigo, em bordô (30 dez 2026).
-var VERSAO_ASSETS = "33";
+var VERSAO_ASSETS = "34";
 
 var waToken = "";
 

@@ -109,7 +109,7 @@ function paginaObrigado(k2) {
     path: "/obrigado",
     noindex: true,
     // Sem visto nem «Obrigado» (30 dez 2026): a página parecia o fim da inscrição, e quem não confirma não recebe nada.
-    body: `<section class="sec t stack" style="gap:14px"><h1 class="h1">Falta um passo: confirmar o seu email</h1><p>Enviámos-lhe agora um email${k2 ? ". Costuma chegar em menos de um minuto" : ", que pode demorar algumas horas a chegar"}.</p><ol class="passos"><li>Abra o seu email. Se está no Instagram ou no Facebook, passe para a aplicação do email.</li><li>Procure a mensagem de <strong>Vila Real Online</strong> com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>.</li><li>Carregue em <strong>«Confirmar subscrição»</strong>.</li></ol><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Veja nas promoções, em «Outros» no Outlook e no spam: o remetente é newsletter@vilareal.online. Se se enganou no endereço, <a href="/newsletter">inscreva-se de novo</a>. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
+    body: `<section class="sec t stack" style="gap:14px"><h1 class="h1">Falta um passo: confirmar o seu email</h1><p>Enviámos-lhe agora um email<span data-email hidden> para <strong style="overflow-wrap:anywhere"></strong></span>${k2 ? ". Costuma chegar em menos de um minuto" : ", que pode demorar algumas horas a chegar"}.</p><ol class="passos"><li>Abra o seu email. Se está no Instagram ou no Facebook, passe para a aplicação do email.</li><li>Procure a mensagem de <strong>Vila Real Online</strong> com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>.</li><li>Carregue em <strong>«Confirmar subscrição»</strong>.</li></ol><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Veja nas promoções, em «Outros» no Outlook e no spam: o remetente é newsletter@vilareal.online. Se se enganou no endereço, <a href="/newsletter">inscreva-se de novo</a>. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
   });
 }
 
@@ -254,7 +254,7 @@ function mailConfirmacao(url, lembrete) {
       p + pedido + "</p>" + botaoMail(url, "Confirmar subscrição") + '<p style="margin:0;font-size:15px;color:#5a626a">' + fim + "</p>",
       "Vila Real Online · vilareal.online",
     ),
-    text: `${tit}\n\n${pedido}\n\nConfirme nesta ligação:\n${url}\n\n${fim}\n\nVila Real Online · vilareal.online`,
+    text: `${tit}\n\n${pedido}\n\nConfirmar subscrição:\n${url}\n\n${fim}\n\nVila Real Online · vilareal.online`,
   };
 }
 
@@ -310,8 +310,8 @@ function boasVindas(ev, sair) {
     promessa =
       "Todas as quintas recebe três escolhas para a semana em Vila Real, com hora, sítio, preço e se dá para levar os miúdos, e uma história da terra. É grátis, sem política nem polémicas.",
     guardar =
-      "Guarde newsletter@vilareal.online nos seus contactos. Se este email foi parar às promoções ou ao spam, mova-o para a caixa principal.",
-    responder = "Responda a este email com uma linha: o que lhe faz mais falta saber antes do fim de semana?",
+      "Guarde newsletter@vilareal.online nos seus contactos. Se usa o Gmail e este email está em «Promoções», arraste-o para «Principal». Se está no spam, marque-o como «não é spam».",
+    responder = "Responda a este email com uma palavra: famílias, música, teatro ou passeios. Ficamos a saber o que procura, e o seu correio fica a conhecer-nos.",
     ultima = SITE + "/newsletter/ultima",
     agenda = SITE + "/agenda/fim-de-semana?utm_source=boasvindas",
     p = '<p style="margin:0 0 16px">',
