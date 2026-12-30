@@ -1,4 +1,5 @@
 // Ficheiros estáticos (CSS, JS, imagens) e tipos de letra.
+import { emRem } from "./base.js";
 import { CSS } from "./estilos.js";
 import { LOGO_SVG } from "./icones.js";
 import { APP_JS, MAPA_JS } from "./scripts-cliente.js";
@@ -8,7 +9,7 @@ import OG_PNG from "../og.png";
 import ICONE_PNG from "../icon-180.png";
 
 var ASSETS = {
-  "/assets/site.css": [CSS, "text/css; charset=utf-8"],
+  "/assets/site.css": [emRem(CSS), "text/css; charset=utf-8"],
   "/assets/app.js": [APP_JS, "application/javascript; charset=utf-8"],
   "/assets/mapa.js": [MAPA_JS, "application/javascript; charset=utf-8"],
   "/assets/logo.svg": [LOGO_SVG, "image/svg+xml"],

@@ -112,7 +112,7 @@ var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;c
 .hr-t::before{content:"";position:absolute;z-index:-1;inset:-110px 0 0;background:linear-gradient(180deg,rgba(16,24,33,0) 0,rgba(16,24,33,.72) 110px,rgba(16,24,33,.86) 220px,rgba(16,24,33,.95) 100%)}
 @media(max-width:899px) and (min-aspect-ratio:1/1){.hr img{object-position:60% 45%}}
 .hr-c{position:absolute;z-index:1;right:12px;bottom:6px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.86);text-shadow:0 0 6px rgba(16,24,33,.9)}.hr-c a{color:inherit}
-.hr-t{position:relative;z-index:1;width:100%;padding:0 20px 40px}
+.hr-t{position:relative;z-index:1;width:100%;padding:76px 20px 40px}
 .hr h1{font-size:clamp(2.25rem,1.6rem + 3vw,4.25rem);line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
 .hr-t>p{margin-top:12px;font-size:18px;line-height:1.45;max-width:32em}
 .nf.t{margin-top:20px}.nf.t label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

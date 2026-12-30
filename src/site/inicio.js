@@ -1,7 +1,7 @@
 // Página de Início (29 dez 2026): a porta da newsletter. Uma promessa, um campo, a última edição e a agenda da semana.
 // O diretório, o mapa, os estudantes e os mosaicos do guia saíram daqui; continuam no menu e nos mesmos endereços.
 import { semanaEv, semanaHtml } from "./agenda.js";
-import { dataComAno, dataLisboa, dbTodas, escHtml, filtroPublicado } from "./base.js";
+import { dataComAno, dataLisboa, dbTodas, emRem, escHtml, filtroPublicado } from "./base.js";
 import { icone } from "./icones.js";
 import { CSS_TOPO, formNewsletter, pagina, topoFoto } from "./layout.js";
 import { nlForm, proximaQuinta } from "./newsletter.js";
@@ -80,7 +80,7 @@ async function paginaInicio(env) {
   return pagina({
     path: "/",
     tab: "inicio",
-    head: `<style>${CSS_INICIO}</style>`,
+    head: `<style>${emRem(CSS_INICIO)}</style>`,
     body: `${topoFoto("Três escolhas para a semana e uma história da terra, no seu email. Grátis.", formNewsletter("inicio", "inicio-topo", "topo"))}
 <div class="hm">${amostra(edicoes[0])}
 <section class="hm-ag"><header><h2>Esta semana</h2><a href="/agenda">Ver a agenda completa</a></header>${semanaHtml(eventos, "lista")}</section>

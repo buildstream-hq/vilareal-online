@@ -459,7 +459,11 @@ function fmtTel(t) {
 var INSTAGRAM = "https://www.instagram.com/vilareal.online/",
   FACEBOOK = "https://www.facebook.com/vilarealonline.newsletter";
 
+// Tamanhos de letra em rem (30 dez 2026): assim crescem com o tamanho de letra que cada pessoa escolheu no navegador.
+var emRem = (css) => css.replace(/font-size:(\d+(?:\.\d+)?)px/g, (m, n) => `font-size:${+(n / 16).toFixed(4)}rem`);
+
 export {
+  emRem,
   FACEBOOK,
   INSTAGRAM,
   CATEGORIAS_EVENTOS,

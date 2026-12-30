@@ -12,6 +12,7 @@ import {
   fimDeSemana,
   fmtHora,
   somarDias,
+  emRem,
 } from "./base.js";
 import { EDICAO_EXEMPLO } from "./edicao-exemplo.js";
 import { sendConfirm } from "./formularios.js";
@@ -56,7 +57,7 @@ async function paginaNewsletter(env, o = "") {
     path: "/newsletter",
     body: t,
     bare: true,
-    head: `<style>${CSS_NEWSLETTER}</style>`,
+    head: `<style>${emRem(CSS_NEWSLETTER)}</style>`,
   });
 }
 

@@ -4,6 +4,9 @@ var CSS = `@font-face{font-family:"Playfair Display";font-weight:700;font-displa
 .nf .btn{height:auto;min-height:52px}.top-nl.o{background:none;color:#b24a2d;box-shadow:inset 0 0 0 1.5px #b24a2d}.top-nl.o:hover{background:#b24a2d;color:#fff}
 .icon-btn span{display:none}.tag{height:auto;min-height:24px;padding:3px 10px;line-height:1.35;white-space:normal}
 @media(max-width:380px){.top-nl{padding:0 13px;font-size:15px}}@media(max-width:350px){.top .wrap{padding:0 10px;gap:6px}.top .brand{gap:6px}.top .brand span{font-size:15px}.top .mark{width:28px}.top-r{gap:6px}.top-nl{padding:0 10px;font-size:14px}}
+/* Com a letra do navegador muito aumentada, fica só o logótipo. */
+@media(max-width:19.5em){.top .brand span{display:none}}
+.foot .legal{flex-wrap:wrap;gap:0 20px}.prose a{overflow-wrap:anywhere}
 .redes{display:flex;flex-wrap:wrap;gap:0 24px}.redes a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 @media(min-width:1024px){.icon-btn{width:auto;padding:0 10px;border:0;font-weight:600}.icon-btn svg{display:none}.icon-btn span{display:inline}.topnav a{height:64px}
 main>.wrap:not(.wide)>.info-card,main>.wrap:not(.wide)>.fonte-box{max-width:712px;margin-left:24px;margin-right:24px}.back+.sec{padding-top:10px!important}
