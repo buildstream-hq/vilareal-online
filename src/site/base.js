@@ -26,7 +26,7 @@ var rndTok = () =>
   [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 var TEXTO_CONSENTIMENTO =
-  "Aceito receber emails do Vila Real Online (agenda, avisos e novidades). Posso sair quando quiser.";
+  "Ao carregar em «Quero receber», aceita receber os nossos emails. O primeiro é para confirmar. Sai com um clique.";
 
 var escHtml = (e) =>
   String(e ?? "").replace(
@@ -455,7 +455,17 @@ function fmtTel(t) {
   return /^\d{9}$/.test(t) ? t.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : t;
 }
 
+// As páginas do Vila Real Online nas redes (30 dez 2026).
+var INSTAGRAM = "https://www.instagram.com/vilareal.online/",
+  FACEBOOK = "https://www.facebook.com/vilarealonline.newsletter";
+
+// Tamanhos de letra em rem (30 dez 2026): assim crescem com o tamanho de letra que cada pessoa escolheu no navegador.
+var emRem = (css) => css.replace(/font-size:(\d+(?:\.\d+)?)px/g, (m, n) => `font-size:${+(n / 16).toFixed(4)}rem`);
+
 export {
+  emRem,
+  FACEBOOK,
+  INSTAGRAM,
   CATEGORIAS_EVENTOS,
   CATEGORIAS_NEGOCIOS,
   DIAS_CURTOS,

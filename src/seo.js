@@ -8,7 +8,8 @@ import { caixaNewsletter, largo } from "./site/layout.js";
 const SITE = "https://vilareal.online";
 const BRAND = "Vila Real Online";
 const INDEXNOW_KEY = "7c1e4b9a2f6d48e3a05b9c8d1e2f3a4b";
-const FB = "https://www.facebook.com/profile.php?id=61596562753805";
+const FB = "https://www.facebook.com/vilarealonline.newsletter";
+const IG = "https://www.instagram.com/vilareal.online/";
 
 // Títulos e descrições por página (só afirmações que o conteúdo da página cumpre)
 const META = {
@@ -77,11 +78,11 @@ const META = {
     "O essencial para as primeiras semanas em Vila Real: alojamento, transportes, saúde, Finanças e documentos para estudantes da UTAD.",
   ],
   "/natal": [
-    "Bila Natal 2026 em Vila Real: o programa completo, dia a dia",
+    "Bila Natal 2026 em Vila Real: o programa, dia a dia",
     "O programa do Bila Natal 2026 em Vila Real, dia a dia: iluminação, presépios, Mercado de Natal, Parada do Pai Natal e Passagem de Ano, com fonte oficial. Receba as mudanças por email.",
   ],
   "/newsletter": [
-    "Newsletter de Vila Real: o fim de semana no seu email",
+    "Newsletter de Vila Real: todas as quintas, grátis, no seu email",
     "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
   ],
 };
@@ -115,7 +116,7 @@ const ORG = {
   founder: { "@type": "Person", name: "Mário Martins" },
   email: "contacto@vilareal.online",
   logo: SITE + "/assets/icon-180.png",
-  sameAs: [FB],
+  sameAs: [IG, FB],
   areaServed: {
     "@type": "City",
     name: "Vila Real",
@@ -1379,7 +1380,7 @@ async function agendaIcs(env) {
 const MANIFEST = JSON.stringify({
   name: "Vila Real Online",
   short_name: "Vila Real",
-  description: "Agenda, farmácia de serviço e guia útil de Vila Real.",
+  description: "Todas as quintas, o que vale a pena fazer em Vila Real. Grátis, no seu email.",
   lang: "pt-PT",
   start_url: "/?utm_source=app",
   scope: "/",
@@ -1503,7 +1504,7 @@ const FAQ_ITENS = [
   ],
   [
     "O que traz a newsletter?",
-    'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às oito da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
+    'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às 8h da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
   ],
   [
     "Quanto custa?",
@@ -1535,9 +1536,9 @@ const FAQ_ITENS = [
   ],
   [
     "Como falo convosco?",
-    'Por email, para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a> (sugestões, correções, eventos ou parcerias), ou pela nossa <a href="__FB__" rel="noopener" target="_blank">página no Facebook</a>.',
+    'Por email, para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a> (sugestões, correções, eventos ou parcerias), ou pelas nossas páginas no <a href="__IG__" rel="noopener" target="_blank">Instagram</a> e no <a href="__FB__" rel="noopener" target="_blank">Facebook</a>.',
   ],
-].map(([q, a]) => [q, a.replace("__FB__", FB)]);
+].map(([q, a]) => [q, a.replace("__FB__", FB).replace("__IG__", IG)]);
 const FAQ_LD = {
   "@context": "https://schema.org",
   "@type": "FAQPage",

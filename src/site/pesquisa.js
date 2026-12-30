@@ -54,7 +54,7 @@ var qTokens = (q) =>
     .split(/[^a-z0-9]+/)
     .filter((x2) => x2.length > 1 && !STOP.has(x2));
 
-var hasAll = (h, q) => q.length && q.every((t) => temToken(h, t));
+var hasAll = (h, q, exato) => q.length && q.every((t) => temToken(h, t, exato));
 
 var SITE_IDX = [
   [
@@ -167,16 +167,24 @@ var SITE_IDX = [
     "/newsletter",
     "mail",
     "Newsletter",
-    "O fim de semana no seu email, às quintas",
+    "O que vale a pena fazer em Vila Real, às quintas, no seu email",
     "newsletter email subscrever receber",
   ],
+  [
+    "/perguntas-frequentes",
+    "info",
+    "Perguntas frequentes",
+    "Sobre a newsletter e o site",
+    "perguntas frequentes duvidas ajuda faq cancelar",
+  ],
+  ["/sobre", "users", "Sobre e contacto", "Quem faz o Vila Real Online", "sobre quem contacto email responsavel"],
 ];
 
-var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Táxis"];
+var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Restaurantes"];
 
 var rowLink = (href, ic, titulo, sub, tel = "", nome = "") => {
   let ext = /^https?:/.test(href);
-  return `<div class="res-row"><a href="${escHtml(href)}"${ext ? ' rel="noopener" target="_blank"' : ""}><span class="ibox v">${icone(ic, 22)}</span><span class="grow"><span class="b17">${escHtml(titulo)}${sub ? '<span class="sr">. </span>' : ""}</span>${sub ? `<span class="s15 sub">${escHtml(sub)}</span>` : ""}</span></a>${tel ? `<a class="call" href="tel:${escHtml(tel)}" aria-label="Ligar para ${escHtml(nome || titulo)}">${icone("phone", 18)}<span>${escHtml(fmtTel(tel))}</span></a>` : ""}</div>`;
+  return `<div class="res-row"><a href="${escHtml(href)}"${ext ? ' rel="noopener" target="_blank"' : ""}><span class="ibox v">${icone(ic, 22)}</span><span class="grow"><span class="b17">${escHtml(titulo)}${sub ? '<span class="sr">. </span>' : ""}</span>${sub ? `<span class="s15 sub">${escHtml(sub)}</span>` : ""}</span></a>${tel ? `<a class="call" href="tel:${escHtml(tel)}" aria-label="Ligar para ${escHtml(nome || titulo)}, ${escHtml(fmtTel(tel))}">${icone("phone", 18)}<span>${escHtml(fmtTel(tel))}</span></a>` : ""}</div>`;
 };
 
 var grupo = (ic, t, n, html) =>
@@ -194,7 +202,7 @@ async function pesquisa_v1(env, url, cx) {
       [ev, ng, ct, fs] = await Promise.all([
         dbTodas(
           env,
-          `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, hora LIMIT 600`,
+          `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 600`,
           hoje,
           somarDias(hoje, 730),
         ),
@@ -206,13 +214,17 @@ async function pesquisa_v1(env, url, cx) {
           escalaData(),
         ),
       ]),
-      si = SITE_IDX.filter(([h, i, t, s, kw]) => hasAll(norm(t + " " + s + " " + kw), tk)),
+      procura = (exato) => ({
+        si: SITE_IDX.filter(([h, i, t, s, kw]) => hasAll(norm(t + " " + s + " " + kw), tk, exato)),
+        cs: ct.filter((c) => hasAll(norm([c.nome, c.descricao, c.morada, c.grupo, c.telefone].join(" ")), tk, exato)),
+        es: ev.filter((x2) =>
+          hasAll(norm([x2.titulo, x2.local, x2.categoria, x2.descricao, x2.preco].join(" ")), tk, exato),
+        ),
+        ns: ng.filter((b) => negMatch(b, tk, exato)),
+      }),
+      certos = procura(true),
+      { si, cs, es, ns } = certos.si.length + certos.cs.length + certos.es.length + certos.ns.length ? certos : procura(false),
       farmHit = hasAll("farmacia farmacias servico turno 1400", tk),
-      cs = ct.filter((c) => hasAll(norm([c.nome, c.descricao, c.morada, c.grupo, c.telefone].join(" ")), tk)),
-      es = ev.filter((x2) =>
-        hasAll(norm([x2.titulo, x2.local, x2.categoria, x2.descricao, x2.preco].join(" ")), tk),
-      ),
-      ns = ng.filter((b) => negMatch(b, tk)),
       urlCt = (c) =>
         ({
           saude: "/util/saude",
@@ -246,6 +258,15 @@ async function pesquisa_v1(env, url, cx) {
         top + si.map(([h, i, t, s]) => rowLink(h, i, t, s)).join(""),
       ) +
       grupo(
+        "calendar-days",
+        "Agenda",
+        es.length,
+        es
+          .slice(0, 15)
+          .map((x2) => cartaoEvento(x2))
+          .join("") + (es.length > 15 ? '<a class="more" href="/agenda">Ver a agenda completa</a>' : ""),
+      ) +
+      grupo(
         "phone",
         "Contactos",
         cs.length,
@@ -261,15 +282,6 @@ async function pesquisa_v1(env, url, cx) {
             ),
           )
           .join(""),
-      ) +
-      grupo(
-        "calendar-days",
-        "Agenda",
-        es.length,
-        es
-          .slice(0, 15)
-          .map((x2) => cartaoEvento(x2))
-          .join("") + (es.length > 15 ? '<a class="more" href="/agenda">Ver a agenda completa</a>' : ""),
       ) +
       grupo(
         "store",
@@ -358,8 +370,9 @@ function pareceIgual(h, t) {
   return false;
 }
 
-var temToken = (h, t) =>
-  h.includes(t) || (t.length > 3 && t.endsWith("s") && h.includes(t.slice(0, -1))) || pareceIgual(h, t);
+// «exato» desliga a procura por parecença: «natal» trazia «Catalão» mesmo havendo eventos de Natal.
+var temToken = (h, t, exato) =>
+  h.includes(t) || (t.length > 3 && t.endsWith("s") && h.includes(t.slice(0, -1))) || (!exato && pareceIgual(h, t));
 
 async function pesquisa(e, url, cx) {
   var r = await pesquisa_v1(e, url, cx),

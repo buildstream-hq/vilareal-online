@@ -12,26 +12,38 @@ import {
   fimDeSemana,
   fmtHora,
   somarDias,
+  emRem,
 } from "./base.js";
 import { EDICAO_EXEMPLO } from "./edicao-exemplo.js";
 import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
-import { CSS_TOPO, caixaNewsletter, formNewsletter, pagina, topoFoto } from "./layout.js";
+import { lerEdicao } from "./inicio.js";
+import { CSS_TOPO, caixaNewsletter, formNewsletter, pagina, redes, shareBlock, topoFoto } from "./layout.js";
 
 // O site não carrega letras de fora: a edição usa a Playfair do próprio site. As ligações abrem na página, não dentro da moldura.
 var LETRA_EDICAO =
-  '<base target="_top"><style>@font-face{font-family:"Playfair Display";font-weight:700;src:url(/assets/playfair-700.woff2) format("woff2")}</style>';
+  '<base target="_top"><style>@font-face{font-family:"Playfair Display";font-weight:700;src:url(/assets/playfair-700.woff2) format("woff2")}@media(max-width:600px){td[style*="28px 12px"]{padding:0!important}td[style*=" 40px"]{padding-left:20px!important;padding-right:20px!important}}</style>';
+
+// Ao partilhar uma edição, aparece a ilustração dela.
+var imagemEdicao = (h) => {
+  let m = /\ssrc="(?:https:\/\/vilareal\.online)?(\/assets\/edicoes\/[\w-]+\.(?:jpe?g|png|webp))"/i.exec(String(h || ""));
+  return m ? SITE + m[1] : "";
+};
 
 async function paginaNewsletter(env, o = "") {
   if (o) {
     let s = await dbPrimeira(env, "SELECT * FROM edicoes WHERE data=?1 AND publicado=1", o);
     if (!s) return null;
     let outras = await dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 AND data<>?1 ORDER BY data DESC LIMIT 6", s.data),
-      r = `<div class="back"><a href="/#edicoes">${icone("chevron-left", 20)}<span>Edições</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p></section>
-<section class="sec"><iframe title="${escHtml(s.titulo)}" data-edicao sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter").replace(/<link[^>]*fonts\.googleapis[^>]*>/gi, "").replace(/\?utm_source=newsletter(?=["'])/g, "").replace(/Recebe este email porque[\s\S]*?Sair da lista<\/a>/, "Edição enviada por email aos leitores do Vila Real Online.").replace(/<\/head>/i, LETRA_EDICAO + "</head>"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff"></iframe></section>${caixaNewsletter("Quer a próxima?", "edicao", "", false)}${outras.length ? `<section class="sec"><h2 class="h2">Outras edições</h2><div class="mt6">${outras.map((x) => `<a class="list-row" href="/newsletter/${escHtml(x.data)}"><span class="grow"><span class="b17">${escHtml(x.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(x.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>` : ""}`;
+      previa = lerEdicao(s.html).previa.replace(/&quot;/g, '"').replace(/&amp;/g, "&"),
+      sh = shareBlock("partilhar-edicao", s.titulo, `${s.titulo} — newsletter Vila Real Online.`, `${SITE}/newsletter/${s.data}`),
+      r = `<div class="back"><a href="/#edicoes">${icone("chevron-left", 20)}<span>Edições</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p><div class="ed-ac"><a class="btn sm" href="#receber">Receber a próxima</a>${sh.btn}</div>${sh.menu}</section>
+<section class="sec ed-fo"><iframe title="${escHtml(s.titulo)}" data-edicao sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter").replace(/<link[^>]*fonts\.googleapis[^>]*>/gi, "").replace(/\?utm_source=newsletter(?=["'])/g, "").replace(/Recebe este email porque[\s\S]*?Sair da lista<\/a>\.?/, "Edição enviada por email aos leitores do Vila Real Online.").replace(/<\/head>/i, LETRA_EDICAO + "</head>"))}" style="width:100%;min-height:1400px;background:#fff"></iframe></section><div id="receber">${caixaNewsletter("Quer a próxima?", "edicao", "", false)}</div>${outras.length ? `<section class="sec"><h2 class="h2">Outras edições</h2><div class="mt6">${outras.map((x) => `<a class="list-row" href="/newsletter/${escHtml(x.data)}"><span class="grow"><span class="b17">${escHtml(x.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(x.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>` : ""}`;
     return pagina({
       title: s.titulo,
+      desc: previa || `Edição de ${dataComAno(s.data)} da newsletter Vila Real Online: o que valia a pena fazer em Vila Real, com hora, sítio e preço.`,
       path: `/newsletter/${s.data}`,
+      og: { type: "article", image: imagemEdicao(s.html) },
       body: r,
     });
   }
@@ -41,20 +53,20 @@ async function paginaNewsletter(env, o = "") {
     ex = EDICAO_EXEMPLO,
     t = `${topoFoto("As nossas escolhas para a semana: o que é, a que horas, quanto custa e se dá para levar os miúdos. Por email, grátis.", formAnuncios("nl", "topo"))}
 <div class="nx"><section class="nx-b"><h2>Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}. A próxima sai na ${escHtml(proximaQuinta())}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t"><div class="nx-w" aria-hidden="true"><span>V<i>.</i></span><div><b>Vila Real Online</b><small>${escHtml(dataLonga(ex.data))}</small></div></div><hr>${ex.html}</div></article></section></div>
-<section class="nx-c"><div><h2>Quer a próxima?</h2><p>Quinta-feira, às oito, no seu email.</p>${formAnuncios("nl-fim", "fim")}</div></section>
-<footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/sobre">Sobre e contacto</a></p></footer>`;
+<section class="nx-c"><div><h2>Quer a próxima?</h2><p>Quinta-feira, às 8h da manhã, no seu email.</p>${formAnuncios("nl-fim", "fim")}</div></section>
+<footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a><a href="/sobre">Sobre e contacto</a></p>${redes()}</footer>`;
   return pagina({
     title: "Newsletter",
     desc: "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
     path: "/newsletter",
     body: t,
     bare: true,
-    head: `<style>${CSS_NEWSLETTER}</style>`,
+    head: `<style>${emRem(CSS_NEWSLETTER)}</style>`,
   });
 }
 
 function formAnuncios(id, f) {
-  return `<form class="nf t" method="post" action="/subscrever?f=newsletter-${f}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="O seu email"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nf-s">Ao carregar, aceita receber os nossos emails. Sai com um clique. <a href="/privacidade">Privacidade</a></p></form>`;
+  return `<form class="nf t" method="post" action="/subscrever?f=newsletter-${f}" data-sub data-pre><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="O seu email" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">Ao carregar, aceita receber os nossos emails. O primeiro é para confirmar. Sai com um clique. <a href="/privacidade">Privacidade</a><br>Projeto independente, sem ligação à Câmara nem a partidos. <a href="/sobre">Quem o faz</a></p></form>`;
 }
 
 // A edição sai à quinta de manhã; à própria quinta já se anuncia a seguinte.
@@ -88,15 +100,16 @@ main>.wrap{max-width:none;padding:0}main>.wrap>*,main>.wrap:not(.wide)>*{max-wid
 .nx-f{background:#16212d;color:#b9c2cc;padding:28px 20px 36px;font-size:15px}.nx-f>*{max-width:560px;margin-left:auto;margin-right:auto}.nx-f a{color:#fff}
 .nx-f summary{padding:10px 0;cursor:pointer}
 .nx-f ul{margin:0 0 8px;padding:0;list-style:none}.nx-f li{padding:8px 0}.nx-f li span{display:block;font-size:14px}
-.nx-f p{display:flex;flex-wrap:wrap;gap:0 20px}.nx-f p a{display:flex;align-items:center;min-height:44px}
+.nx-f .redes{margin-top:4px;border-top:1px solid rgba(255,255,255,.14);padding-top:8px}.nx-f p{display:flex;flex-wrap:wrap;gap:0 20px}.nx-f p a{display:flex;align-items:center;min-height:44px}
 @media(min-width:900px){.nx{padding:88px 24px}.nx-c{padding:88px 24px}.nx-m header{padding:18px 40px}.nx-t{padding:40px}.nx-e{grid-template-columns:62px minmax(0,1fr)}.nx-n{font-size:40px}.nx-t h3{font-size:25px}}`;
 
 function paginaObrigado(k2) {
   return pagina({
-    title: "Obrigado",
+    title: "Falta confirmar o seu email",
     path: "/obrigado",
     noindex: true,
-    body: `<section class="sec t stack" style="gap:14px"><div class="folha" aria-hidden="true" style="border:1px solid var(--linha)"><div class="d">quinta-feira</div><div class="n">✓</div><div class="m">no seu email</div></div>\n<h1 class="h1">Falta confirmar o seu email</h1><p>Enviámos-lhe um email com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>${k2 ? ", que costuma chegar em menos de um minuto" : " (pode demorar algumas horas a chegar)"}. Abra-o e carregue em «Confirmar subscrição».</p><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Procure por «Vila Real Online» nas promoções ou no spam. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
+    // Sem visto nem «Obrigado» (30 dez 2026): a página parecia o fim da inscrição, e quem não confirma não recebe nada.
+    body: `<section class="sec t stack" style="gap:14px"><h1 class="h1">Falta um passo: confirmar o seu email</h1><p>Enviámos-lhe agora um email${k2 ? ". Costuma chegar em menos de um minuto" : ", que pode demorar algumas horas a chegar"}.</p><ol class="passos"><li>Abra o seu email.</li><li>Procure a mensagem de <strong>Vila Real Online</strong> com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>.</li><li>Carregue em <strong>«Confirmar subscrição»</strong>.</li></ol><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Veja nas promoções e no spam: o remetente é newsletter@vilareal.online. Se se enganou no endereço, <a href="/newsletter">inscreva-se de novo</a>. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
   });
 }
 

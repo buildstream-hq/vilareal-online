@@ -14,7 +14,6 @@ import {
   legado,
   subscrever,
 } from "./site/formularios.js";
-import { LOGO_SVG } from "./site/icones.js";
 import { paginaInicio } from "./site/inicio.js";
 import {
   definirTurnstileSiteKey,
@@ -106,6 +105,7 @@ var site = {
       n2.pathname = t.replace(/\/{2,}/g, "/").replace(/(.)\/$/, "$1");
       return Response.redirect(n2.toString(), 301);
     }
+    if (req.method === "GET" && /^\/[a-z-]*[A-Z][A-Za-z-]*$/.test(t)) return Response.redirect(SITE + t.toLowerCase() + a.search, 301);
     try {
       if (t === "/admin" || t.startsWith("/admin/")) return await rotasAdmin(req, env, a);
       // Quartos retirados a 10 dez 2026: as ligações antigas vão para o alojamento no guia.
@@ -136,7 +136,8 @@ var site = {
       if (FONTES_WOFF2[t]) return await servirFonte(t);
       let ilu = /^\/assets\/edicoes\/([a-z0-9-]{1,80})\.jpg$/.exec(t);
       if (ilu) return await servirIlustracao(ilu[1]);
-      if (t === "/favicon.ico") return respostaAsset(LOGO_SVG, "image/svg+xml", false);
+      if (t === "/favicon.ico") return respostaAsset(...ASSETS["/assets/icon-180.png"]);
+      if (t === "/index.html") return Response.redirect(SITE + "/", 301);
       if (t === "/robots.txt")
         return new Response(
           `User-agent: *

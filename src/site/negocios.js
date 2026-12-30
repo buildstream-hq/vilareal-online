@@ -217,10 +217,10 @@ var filtrosAtivos = (url, t, tp, r, s) => {
   return `<section class="sec" style="padding-top:12px" aria-label="Filtros ativos"><div class="chips">${L.map(([k, v]) => `<a class="chip" style="text-decoration:none;gap:6px" href="${escHtml(lk(k))}" rel="nofollow">${icone("x", 18)}<span class="sr">Tirar o filtro </span>${escHtml(v)}</a>`).join("")}</div></section>`;
 };
 
-var negMatch = (b, q) => {
+var negMatch = (b, q, exato) => {
   if (!q.length) return true;
   var h = norm([b.nome, b.categoria, b.descricao, b.morada, b.freguesia, b.novidade].join(" "));
-  return q.every((t) => temToken(h, t));
+  return q.every((t) => temToken(h, t, exato));
 };
 
 async function paginaNegocios(e, url, a = "") {

@@ -1,7 +1,7 @@
 // Páginas de texto: menu, sobre, privacidade, termos e cookies.
-import { EMAIL_CONTACTO } from "./base.js";
+import { EMAIL_CONTACTO, FACEBOOK, INSTAGRAM } from "./base.js";
 import { icone } from "./icones.js";
-import { caixaNewsletter, pagina } from "./layout.js";
+import { caixaNewsletter, pagina, redes } from "./layout.js";
 
 function paginaMenu() {
   let o = `<h1 class="sr">Menu</h1><form class="sec t" action="/pesquisa" method="get" role="search"><div class="search-form"><input class="inp" type="search" name="q" placeholder="Pesquisar no site" aria-label="Pesquisar no site" enterkeyhint="search"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Pesquisar">${icone("search", 22)}</button></div></form><nav class="menu-nav" aria-label="Menu">${[
@@ -20,6 +20,7 @@ function paginaMenu() {
     )
     .join("")}</nav>
 <div class="sec" style="padding-top:20px"><a class="btn" href="/newsletter">Receber a newsletter</a></div>
+<div class="sec" style="padding-top:12px">${redes()}</div>
 `;
   return pagina({
     title: "Menu",
@@ -41,7 +42,7 @@ var paginaSobre = () =>
   paginaTexto(
     "Sobre e contacto",
     "/sobre",
-    `<p>O <strong>Vila Real Online</strong> é uma newsletter gratuita sobre o concelho de Vila Real. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a agenda completa e um guia útil, com a farmácia de serviço, os contactos e os avisos.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémicas: escrevemos sobre o que há para fazer e sobre histórias do concelho.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Quando a hora ou o preço não foram anunciados, dizemo-lo.</li></ul>\n<h2 id="entidades">Associações, juntas e organizadores</h2><p>Enviem a agenda e os avisos para <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>. É gratuito. Publicamos o que pudermos confirmar numa página pública da entidade, com a ligação para essa página.</p>\n<h2>Contacto</h2><p>Para sugestões, correções ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="https://www.facebook.com/profile.php?id=61596562753805" rel="noopener">Facebook</a>.</p>`,
+    `<p>O <strong>Vila Real Online</strong> é uma newsletter gratuita sobre o concelho de Vila Real. Sai às quintas, com três escolhas para a semana e uma história da terra. No site estão também a agenda completa e um guia útil, com a farmácia de serviço, os contactos e os avisos.</p>\n<p>O Vila Real Online é feito por <strong>Mário Martins</strong>, responsável pelo site e pelos dados pessoais que nele são recolhidos (ver a <a href="/privacidade">política de privacidade</a>).</p>\n<p>É um projeto independente, sem ligação à Câmara Municipal nem a partidos. Não publicamos política nem polémicas: escrevemos sobre o que há para fazer e sobre histórias do concelho.</p>\n<h2>Como trabalhamos</h2><ul><li>Cada evento, aviso e ficha tem a fonte e a data em que foi verificado.</li><li>Quando a hora ou o preço não foram anunciados, dizemo-lo.</li></ul>\n<h2 id="entidades">Associações, juntas e organizadores</h2><p>Enviem a agenda e os avisos para <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>. É gratuito. Publicamos o que pudermos confirmar numa página pública da entidade, com a ligação para essa página.</p>\n<h2>Contacto</h2><p>Veja primeiro as <a href="/perguntas-frequentes">perguntas frequentes</a>. Para sugestões, correções ou parcerias: <a href="mailto:${EMAIL_CONTACTO}">${EMAIL_CONTACTO}</a>.</p><p>Também estamos no <a href="${INSTAGRAM}" rel="noopener" target="_blank">Instagram</a> e no <a href="${FACEBOOK}" rel="noopener" target="_blank">Facebook</a>.</p>`,
     caixaNewsletter(void 0, "sobre"),
   );
 
@@ -63,7 +64,7 @@ var paginaCookies = () =>
   paginaTexto(
     "Cookies",
     "/cookies",
-    `<p>Este site <strong>não usa cookies de publicidade nem de seguimento</strong>. Por isso não lhe mostramos nenhum aviso de cookies.</p>\n<p>Para contar visitas usamos o Cloudflare Web Analytics, que não usa cookies nem guarda dados pessoais.</p><p>Quando chega ao site, o seu navegador guarda, só durante a visita (armazenamento de sessão, que não é uma cookie), o site de onde veio e a primeira página que abriu. Se subscrever a newsletter, essa origem é enviada com a subscrição, como explica a <a href="/privacidade">política de privacidade</a>. Estes dados apagam-se quando fecha o separador.</p><p>A única cookie que existe é a da área de gestão, usada apenas pela equipa para iniciar sessão.</p>\n<p>Os mapas usam a biblioteca MapLibre e mapas do OpenFreeMap, com dados do OpenStreetMap, sem cookies. Só são carregados nas páginas que têm mapa, e o OpenFreeMap recebe o endereço IP do seu dispositivo para enviar as imagens.</p>`,
+    `<p>Este site <strong>não usa cookies de publicidade nem de seguimento</strong>. Por isso não lhe mostramos nenhum aviso de cookies.</p>\n<p>Para contar visitas usamos o Cloudflare Web Analytics, que não usa cookies nem guarda dados pessoais.</p><p>Quando chega ao site, o seu navegador guarda, só durante a visita (armazenamento de sessão, que não é uma cookie), o site de onde veio, a primeira página que abriu e, se chegou por um anúncio ou por uma publicação nossa, o nome dessa campanha. Se subscrever a newsletter, essa origem é enviada com a subscrição, como explica a <a href="/privacidade">política de privacidade</a>. Estes dados apagam-se quando fecha o separador.</p><p>A única cookie que existe é a da área de gestão, usada apenas pela equipa para iniciar sessão.</p>\n<p>Os mapas usam a biblioteca MapLibre e mapas do OpenFreeMap, com dados do OpenStreetMap, sem cookies. Só são carregados nas páginas que têm mapa, e o OpenFreeMap recebe o endereço IP do seu dispositivo para enviar as imagens.</p>`,
   );
 
 export { paginaCookies, paginaMenu, paginaPrivacidade, paginaSobre, paginaTermos };
