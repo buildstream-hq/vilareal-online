@@ -52,12 +52,13 @@ async function paginaAgenda(env, url, a = "") {
   let t = dataLisboa(),
     s = t,
     r = somarDias(t, 400),
-    n = "Agenda",
+    n = "Agenda de Vila Real",
+    lead = "O que há para fazer em Vila Real.",
     i = "",
     c = null;
-  if (a === "hoje") ((r = t), (i = "hoje"), (n = "Agenda de hoje"));
-  else if (a === "amanha") ((s = r = somarDias(t, 1)), (i = "amanha"), (n = "Agenda de amanhã"));
-  else if (a === "fim-de-semana") (([s, r] = fimDeSemana(t)), (i = "fds"), (n = "Agenda do fim de semana"));
+  if (a === "hoje") ((r = t), (i = "hoje"), (n = "O que fazer hoje em Vila Real"));
+  else if (a === "amanha") ((s = r = somarDias(t, 1)), (i = "amanha"), (n = "O que fazer amanhã em Vila Real"));
+  else if (a === "fim-de-semana") (([s, r] = fimDeSemana(t)), (i = "fds"), (n = "O que fazer em Vila Real este fim de semana"));
   else if (a.startsWith("categoria/")) {
     if (((c = porSlug(CATEGORIAS_EVENTOS, a.slice(10))), !c)) return null;
     n = `Agenda: ${c} em Vila Real`;
@@ -92,6 +93,7 @@ async function paginaAgenda(env, url, a = "") {
     let O = $.inicio < s ? s : $.inicio;
     (b[O] ||= []).push($);
   }
+  if (i && !c && !d) lead = resumoDatas(s, r, f.filter(($) => !evLongo($))) || lead;
   let L = a && !a.startsWith("categoria/") ? `/agenda/${a}` : "/agenda",
     j = ($) => {
       let O = new URLSearchParams();
@@ -100,7 +102,7 @@ async function paginaAgenda(env, url, a = "") {
       return q ? "?" + q : "";
     },
     ia = `
-<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">O que há para fazer em Vila Real.</p></section>\n
+<section class="sec t"><h1 class="h1">${escHtml(n)}</h1><p class="lead">${escHtml(lead)}</p></section>\n
 <section class="sec" style="padding-top:18px" aria-label="Filtros"><div class="chips">
 <a class="chip" href="/agenda/hoje${j({
       g: d,
@@ -143,6 +145,23 @@ ${(i === "fds" && f.length - LG.length > 1) || ((Object.keys(b).length || LG.len
     tab: "agenda",
     body: ia,
   });
+}
+
+// Uma frase com datas e nomes, tirada da agenda, para quem lê e para quem cita (30 dez 2026).
+function resumoDatas(de, ate, evs) {
+  if (!evs.length) return "";
+  let dia = (x) => new Date(x + "T12:00:00Z"),
+    dm = (x) => `${dia(x).getUTCDate()} de ${MESES[dia(x).getUTCMonth()]}`,
+    mesmoMes = de.slice(0, 7) === ate.slice(0, 7),
+    quando =
+      de === ate ? dm(de) : `${mesmoMes ? dia(de).getUTCDate() : dm(de)} a ${dm(ate)}`,
+    nomes = evs.slice(0, 3).map((x) => {
+      let q = x.inicio < de ? de : x.inicio;
+      let det = [de === ate ? "" : DIAS_SEMANA[dia(q).getUTCDay()], x.hora ? fmtHora(x.hora) : ""].filter(Boolean).join(", ");
+      return x.titulo + (det ? ` (${det})` : "");
+    }),
+    lista = nomes.length > 1 ? nomes.slice(0, -1).join("; ") + " e " + nomes.at(-1) : nomes[0];
+  return `${de === ate ? "Dia" : "De"} ${quando}: ${evs.length > 3 ? "entre outros, " : ""}${lista}.`;
 }
 
 function contagem(n, dec) {
