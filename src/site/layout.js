@@ -159,8 +159,12 @@ var caixaFonte = (e, o, a = "Confirmado a") => {
   return `<div class="fonte-box"><span><strong>Fonte:</strong> ${su ? `<a href="${escHtml(su)}" rel="noopener" target="_blank">${escHtml(t)}</a>` : escHtml(e)}</span>${o ? `<span class="sub">${a} ${escHtml(dataComAno(o))}</span>` : ""}</div>`;
 };
 
+// Sítios que o Google Maps conhece pelo nome: as coordenadas levavam à estrada do lado, e não à entrada (30 dez 2026).
+var SITIOS = /^(casa de mateus|teatro de vila real)/i;
 var linkDirecoes = (e, o, a) =>
-  e && o
+  SITIOS.test(a || "")
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(SITIOS.exec(a)[0] + ", Vila Real")}`
+    : e && o
     ? `https://www.google.com/maps/dir/?api=1&destination=${+e},${+o}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/\bvila real\b/i.test(a || "") ? a : [a, "Vila Real"].filter(Boolean).join(", "))}`;
 
@@ -231,7 +235,7 @@ var pagina404 = () =>
       title: "Página não encontrada",
       path: "/404",
       noindex: true,
-      body: '<section class="sec t stack"><h1 class="h1">Esta página não existe</h1><p>Pode ter mudado de endereço ou já não estar disponível.</p><a class="btn" href="/agenda">Ver a agenda</a><a class="btn o" href="/pesquisa">Pesquisar no site</a></section>' + caixaNewsletter(void 0, "404"),
+      body: '<section class="sec t stack"><h1 class="h1">Esta página não existe</h1><p>Pode ter mudado de endereço ou já não estar disponível.</p><form action="/pesquisa" method="get" role="search"><label class="sr" for="q404">Pesquisar no site</label><div class="search-form"><input class="inp" id="q404" type="search" name="q" placeholder="O que procura?" enterkeyhint="search" autocomplete="off"><button class="btn" style="width:auto;min-width:52px" type="submit" aria-label="Pesquisar">' + icone("search", 22) + '</button></div></form><a class="btn o" href="/agenda">Ver a agenda</a></section>' + caixaNewsletter(void 0, "404"),
     }),
     404,
   );

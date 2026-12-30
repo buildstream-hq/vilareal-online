@@ -72,6 +72,29 @@ var campo = (e, o, a = 300) => (e.get(o) || "").toString().trim().slice(0, a) ||
 
 var emailValido = (e) => e && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
+// Gralhas de domínio que perdem o inscrito sem ele saber, porque o email de confirmação nunca lhe chega.
+var GRALHAS = {
+  "gamil.com": "gmail.com",
+  "gmial.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gmail.co": "gmail.com",
+  "gmail.con": "gmail.com",
+  "gmail.pt": "gmail.com",
+  "gnail.com": "gmail.com",
+  "hotmial.com": "hotmail.com",
+  "hotmai.com": "hotmail.com",
+  "hotmail.co": "hotmail.com",
+  "hotmail.con": "hotmail.com",
+  "outlok.com": "outlook.com",
+  "outlook.con": "outlook.com",
+  "sapo.p": "sapo.pt",
+  "sapo.com": "sapo.pt",
+};
+var emailTrocado = (t) => {
+  let [n, d] = t.split("@");
+  return GRALHAS[d] ? `${n}@${GRALHAS[d]}` : "";
+};
+
 async function subscrever(e, env, cx) {
   let a = await lerFormulario(e);
   if (!a) return respostaErro(e, "Pedido inválido.");
@@ -80,6 +103,8 @@ async function subscrever(e, env, cx) {
   if (g1) return g1;
   let t = (a.get("email") || "").toString().trim().toLowerCase();
   if (!emailValido(t)) return respostaErro(e, "Indique um email válido.");
+  let certo = emailTrocado(t);
+  if (certo) return respostaErro(e, `Há uma gralha no endereço. Queria escrever ${certo}?`);
   if (a.get("consent") !== "1")
     return respostaErro(e, "Para receber emails, tem de aceitar a caixa de consentimento.");
   let s = (a.get("perfil") || "").toString(),
@@ -293,7 +318,7 @@ function confGet(url) {
     noindex: true,
     body: t2
       ? `<section class="sec t stack"><h1 class="h1">A confirmar a sua subscrição…</h1><p>Só um instante.</p><form method="post" action="/confirmar" data-autoconfirm><input type="hidden" name="t" value="${t2}"><p>Se esta página não mudar dentro de alguns segundos, carregue no botão:</p><button class="btn" type="submit">Confirmar subscrição</button></form></section>`
-      : '<section class="sec t stack"><h1 class="h1">Ligação incompleta</h1><p>Abra a ligação completa que recebeu por email.</p><a class="btn o" href="/newsletter">Ir para a newsletter</a></section>',
+      : '<section class="sec t stack"><h1 class="h1">Ligação incompleta</h1><p>Falta uma parte do endereço. Volte ao email «Confirme a sua subscrição do Vila Real Online» e carregue no botão «Confirmar subscrição».</p><p>Se já não tem esse email, inscreva-se de novo e enviamos-lhe outro.</p><a class="btn" href="/newsletter">Inscrever-me de novo</a></section>',
   });
 }
 
@@ -322,7 +347,7 @@ async function confPost(e, env, cx) {
       path: "/confirmar",
       noindex: true,
       body: ok
-        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A newsletter chega todas as quintas, às oito da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
+        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A newsletter chega todas as quintas, às 8h da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
         : '<section class="sec t stack"><h1 class="h1">Esta ligação já não é válida</h1><p>Pode já ter sido usada ou ter expirado. Se ainda não recebe a newsletter, subscreva de novo.</p><a class="btn" href="/newsletter">Subscrever</a></section>',
     }),
     ok ? 200 : 400,

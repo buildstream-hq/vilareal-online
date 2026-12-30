@@ -54,7 +54,7 @@ var qTokens = (q) =>
     .split(/[^a-z0-9]+/)
     .filter((x2) => x2.length > 1 && !STOP.has(x2));
 
-var hasAll = (h, q) => q.length && q.every((t) => temToken(h, t));
+var hasAll = (h, q, exato) => q.length && q.every((t) => temToken(h, t, exato));
 
 var SITE_IDX = [
   [
@@ -206,13 +206,17 @@ async function pesquisa_v1(env, url, cx) {
           escalaData(),
         ),
       ]),
-      si = SITE_IDX.filter(([h, i, t, s, kw]) => hasAll(norm(t + " " + s + " " + kw), tk)),
+      procura = (exato) => ({
+        si: SITE_IDX.filter(([h, i, t, s, kw]) => hasAll(norm(t + " " + s + " " + kw), tk, exato)),
+        cs: ct.filter((c) => hasAll(norm([c.nome, c.descricao, c.morada, c.grupo, c.telefone].join(" ")), tk, exato)),
+        es: ev.filter((x2) =>
+          hasAll(norm([x2.titulo, x2.local, x2.categoria, x2.descricao, x2.preco].join(" ")), tk, exato),
+        ),
+        ns: ng.filter((b) => negMatch(b, tk, exato)),
+      }),
+      certos = procura(true),
+      { si, cs, es, ns } = certos.si.length + certos.cs.length + certos.es.length + certos.ns.length ? certos : procura(false),
       farmHit = hasAll("farmacia farmacias servico turno 1400", tk),
-      cs = ct.filter((c) => hasAll(norm([c.nome, c.descricao, c.morada, c.grupo, c.telefone].join(" ")), tk)),
-      es = ev.filter((x2) =>
-        hasAll(norm([x2.titulo, x2.local, x2.categoria, x2.descricao, x2.preco].join(" ")), tk),
-      ),
-      ns = ng.filter((b) => negMatch(b, tk)),
       urlCt = (c) =>
         ({
           saude: "/util/saude",
@@ -358,8 +362,9 @@ function pareceIgual(h, t) {
   return false;
 }
 
-var temToken = (h, t) =>
-  h.includes(t) || (t.length > 3 && t.endsWith("s") && h.includes(t.slice(0, -1))) || pareceIgual(h, t);
+// «exato» desliga a procura por parecença: «natal» trazia «Catalão» mesmo havendo eventos de Natal.
+var temToken = (h, t, exato) =>
+  h.includes(t) || (t.length > 3 && t.endsWith("s") && h.includes(t.slice(0, -1))) || (!exato && pareceIgual(h, t));
 
 async function pesquisa(e, url, cx) {
   var r = await pesquisa_v1(e, url, cx),

@@ -609,6 +609,7 @@ function horaFicha(a) {
 }
 
 function tituloEv(a) {
+  if (/\bvila real\b/i.test(a.titulo)) return evLongo(a) ? a.titulo : a.titulo + " · " + dataCurta(a.inicio);
   if (evLongo(a)) return a.titulo + " em Vila Real";
   var d = dataCurta(a.inicio),
     t = a.titulo + " em Vila Real · " + d;

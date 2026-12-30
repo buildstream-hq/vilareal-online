@@ -1504,7 +1504,7 @@ const FAQ_ITENS = [
   ],
   [
     "O que traz a newsletter?",
-    'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às oito da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
+    'Três escolhas para a semana, com hora, sítio e preço, e uma história do concelho. Sem política nem polémicas. Chega à quinta-feira, às 8h da manhã. Pode <a href="/newsletter/ultima">ler a última edição</a> antes de se inscrever.',
   ],
   [
     "Quanto custa?",

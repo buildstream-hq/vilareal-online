@@ -14,7 +14,6 @@ import {
   legado,
   subscrever,
 } from "./site/formularios.js";
-import { LOGO_SVG } from "./site/icones.js";
 import { paginaInicio } from "./site/inicio.js";
 import {
   definirTurnstileSiteKey,
@@ -136,7 +135,8 @@ var site = {
       if (FONTES_WOFF2[t]) return await servirFonte(t);
       let ilu = /^\/assets\/edicoes\/([a-z0-9-]{1,80})\.jpg$/.exec(t);
       if (ilu) return await servirIlustracao(ilu[1]);
-      if (t === "/favicon.ico") return respostaAsset(LOGO_SVG, "image/svg+xml", false);
+      if (t === "/favicon.ico") return respostaAsset(...ASSETS["/assets/icon-180.png"]);
+      if (t === "/index.html") return Response.redirect(SITE + "/", 301);
       if (t === "/robots.txt")
         return new Response(
           `User-agent: *

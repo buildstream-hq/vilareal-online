@@ -85,7 +85,7 @@ async function paginaInicio(env) {
 <div class="hm">${amostra(edicoes[0])}
 <section class="hm-ag"><header><h2>Esta semana</h2><a href="/agenda">Ver a agenda completa</a></header>${semanaHtml(eventos, "lista")}</section>
 <section class="hm-la">${anteriores(edicoes.slice(1))}<div class="hm-dia">${farmacia}${avisosAlerta(avisos)}</div></section></div>
-<section class="hm-fim"><div><h2>Quinta-feira, às&nbsp;oito, no&nbsp;seu&nbsp;email.</h2><p>A próxima edição sai na ${escHtml(proximaQuinta())}. Projeto independente, sem ligação à Câmara nem a partidos. <a href="/sobre">Quem&nbsp;o&nbsp;faz</a></p></div>${formNewsletter("inicio-fim", "inicio-fim", "topo")}</section>`,
+<section class="hm-fim"><div><h2>Quinta-feira, às&nbsp;8h da&nbsp;manhã, no&nbsp;seu&nbsp;email.</h2><p>A próxima edição sai na ${escHtml(proximaQuinta())}. Projeto independente, sem ligação à Câmara nem a partidos. <a href="/sobre">Quem&nbsp;o&nbsp;faz</a></p></div>${formNewsletter("inicio-fim", "inicio-fim", "topo")}</section>`,
   });
 }
 
@@ -113,4 +113,4 @@ main>.wrap{display:none}.foot{margin-top:0}
 .hm-la{display:grid;grid-template-columns:7fr 5fr;gap:0 64px}.hm-ant{grid-column:1}.hm-dia{grid-column:2;grid-row:1/3;margin-top:44px}
 .hm-fim{padding:88px 0}.hm-fim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,504px) minmax(0,504px) minmax(0,1fr);gap:0 64px;align-items:center}.hm-fim>div{grid-column:2;margin:0}.hm-fim>form{grid-column:3;margin:0;width:100%}}`;
 
-export { paginaInicio };
+export { lerEdicao, paginaInicio };
