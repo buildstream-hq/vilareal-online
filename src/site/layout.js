@@ -22,7 +22,7 @@ function pagina({
   close: h = false,
   beacon: d = "",
 }) {
-  let p = e ? `${e} — Vila Real Online` : "Vila Real Online: o que vale a pena fazer em Vila Real",
+  let p = e ? `${e} | Vila Real Online` : "Vila Real Online: o que vale a pena fazer em Vila Real",
     m = o || "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
     f = SITE + a,
     b = r.image || `${SITE}/assets/og.png`;
@@ -37,13 +37,13 @@ function pagina({
 <link rel="stylesheet" href="/assets/site.css?v=${VERSAO_ASSETS}">${n}\n</head><body>\n<a class="skip" href="#conteudo">Saltar para o conteúdo</a>\n<header class="top"><div class="wrap"><a class="brand" href="/" aria-label="Vila Real Online, página inicial">${LOGO_MARCA}<span>Vila Real Online</span></a>
 ${c ? "" : `<nav class="topnav" aria-label="Secções">${TOPNAV.map(([L, ia, $]) => `<a href="${L}"${$ === t ? ' aria-current="page"' : ""}>${ia}</a>`).join("")}</nav>`}
 ${c ? "" : h ? `<a class="menu-btn" href="/" data-back>${icone("x", 20)}<span>Fechar</span></a>` : `<div class="top-r"><a class="icon-btn" href="/menu" aria-label="Menu e pesquisa">${icone("menu", 22)}<span>Menu</span></a>${a === "/obrigado" ? "" : `<a class="top-nl${a === "/" ? " o" : ""}" href="/newsletter">Newsletter</a>`}</div>`}</div></header>
-<main id="conteudo"><div class="${a === "/mapa" || a === "/" ? "" : "wrap" + (largo(a) ? " wide" : "")}">${s}</div></main>
+<main id="conteudo"><div class="${a === "/mapa" || a === "/" ? "" : "wrap" + (largo(a) ? " wide" : c ? "" : " col")}">${s}</div></main>
 ${a === "/mapa" || c ? "" : rodape()}
 <script defer src="/assets/app.js?v=${VERSAO_ASSETS}"><\/script>${waToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${waToken}"}'><\/script>` : ""}
 </body></html>`;
 }
 
-var VERSAO_ASSETS = "30";
+var VERSAO_ASSETS = "31";
 
 var waToken = "";
 
@@ -88,7 +88,7 @@ var tagPreco = (e) =>
 // aprovada em /newsletter a 28 dez 2026; o texto guardado em consent_text é o mesmo.
 // O botão tem de ser filho direto do formulário: o app.js põe a verificação antirrobô imediatamente antes dele.
 function formNewsletter(id, origem, tipo = "") {
-  return `<form class="nf${tipo ? " t" : ""}" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="${tipo ? "O seu email" : "nome@exemplo.pt"}" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">${tipo ? "Ao carregar, aceita receber os nossos emails. Sai com um clique." : "Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique."} <a href="/privacidade">${tipo ? "Privacidade" : "Política de privacidade"}</a></p></form>`;
+  return `<form class="nf${tipo ? " t" : ""}" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="${tipo ? "O seu email" : "nome@exemplo.pt"}" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">${tipo ? "Ao carregar, aceita receber os nossos emails. Sai com um clique." : "Grátis. Ao carregar, aceita receber os nossos emails. Sai com um clique."} <a href="/privacidade">Privacidade</a></p></form>`;
 }
 
 // O topo com fotografia (30 dez 2026): Casa de Mateus, de Michael Gaylard, licença CC BY 2.0, que obriga a manter o crédito.
@@ -117,11 +117,13 @@ var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;c
 `;
 
 function caixaNewsletter(e = "Todas as quintas, o que vale a pena fazer em Vila Real", o = "nl", a = "", ultima = true) {
-  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra, sem política nem polémicas.${ultima ? ' <a href="/newsletter/ultima">Leia a última edição</a>.' : ""}</p>${formNewsletter(o, a || o)}</div></section>`;
+  return `<section class="nl" aria-label="Newsletter"><div class="wrap"><div><h2>${escHtml(e)}</h2><p>Três escolhas para a semana e uma história da terra, sem política nem polémicas.${ultima ? ' <a href="/newsletter/ultima">Leia a última edição</a>.' : ""}</p></div>${formNewsletter(o, a || o)}</div></section>`;
 }
 
-var newsletterCurta = (e = "A agenda de Vila Real, às quintas no seu email") =>
-  `<div class="nl-curta"><span class="grow" style="font-weight:700;line-height:1.35">${escHtml(e)}</span><a class="btn" href="/newsletter">Receber</a></div>`;
+// Para depois de confirmar, quando o inscrito já não tem mais nada para fazer.
+var LIGACAO_PARTILHA = "https://wa.me/?text=" + encodeURIComponent(
+  "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. É grátis: https://vilareal.online/newsletter?utm_source=whatsapp&utm_medium=social&utm_campaign=confirmado",
+);
 
 function miniData(e) {
   let o = new Date(e + "T12:00:00Z");
@@ -161,8 +163,9 @@ var mapaMini = (e, o, a) =>
     ? `<div class="mapa-mini"><div class="mm" data-minimap data-lat="${+e}" data-lng="${+o}" role="img" aria-label="Mapa com a localização de ${escHtml(a)}"></div></div><p class="mapa-attr">Mapa: <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" rel="noopener" target="_blank">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap</a></p>`
     : "";
 
+// Recebe texto já escapado: telefones e emails passam a ligações.
 var telLinks = (e) =>
-  String(e || "").replace(
+  String(e || "").replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`).replace(
     /(?<![\d+])((?:\+351\s?)?[29]\d(?:\s?\d){7}|(?:808|800|707|300)(?:\s?\d){6})(?!\d)/g,
     (m) => `<a href="tel:${m.replace(/\s/g, "")}">${m}</a>`,
   );
@@ -219,7 +222,7 @@ var pagina404 = () =>
       title: "Página não encontrada",
       path: "/404",
       noindex: true,
-      body: '<section class="sec t stack"><h1 class="h1">Esta página não existe</h1><p>Pode ter mudado de endereço ou já não estar disponível.</p><a class="btn" href="/">Ir para o início</a><a class="btn o" href="/agenda">Ver a agenda</a></section>',
+      body: '<section class="sec t stack"><h1 class="h1">Esta página não existe</h1><p>Pode ter mudado de endereço ou já não estar disponível.</p><a class="btn" href="/agenda">Ver a agenda</a><a class="btn o" href="/pesquisa">Pesquisar no site</a></section>' + caixaNewsletter(void 0, "404"),
     }),
     404,
   );
@@ -247,7 +250,8 @@ export {
   linkDirecoes,
   mapaMini,
   miniData,
-  newsletterCurta,
+  LIGACAO_PARTILHA,
+  largo,
   pagina,
   pagina404,
   respostaAsset,

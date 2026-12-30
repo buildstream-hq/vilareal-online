@@ -26,8 +26,9 @@ async function paginaNewsletter(env, o = "") {
   if (o) {
     let s = await dbPrimeira(env, "SELECT * FROM edicoes WHERE data=?1 AND publicado=1", o);
     if (!s) return null;
-    let r = `<div class="back"><a href="/newsletter">${icone("chevron-left", 20)}<span>Newsletter</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p></section>
-<section class="sec"><iframe title="${escHtml(s.titulo)}" data-edicao sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter").replace(/<link[^>]*fonts\.googleapis[^>]*>/gi, "").replace(/\?utm_source=newsletter(?=["'])/g, "").replace(/Recebe este email porque[\s\S]*?Sair da lista<\/a>/, "Edição enviada por email aos leitores do Vila Real Online.").replace(/<\/head>/i, LETRA_EDICAO + "</head>"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff"></iframe></section>${caixaNewsletter("Quer a próxima?", "edicao", "", false)}`;
+    let outras = await dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 AND data<>?1 ORDER BY data DESC LIMIT 6", s.data),
+      r = `<div class="back"><a href="/#edicoes">${icone("chevron-left", 20)}<span>Edições</span></a></div><section class="sec" style="padding-top:12px"><h1 class="h1" style="font-size:28px">${escHtml(s.titulo)}</h1><p class="sub mt6">${escHtml(dataComAno(s.data))}</p></section>
+<section class="sec"><iframe title="${escHtml(s.titulo)}" data-edicao sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="${escHtml(String(s.html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, "https://vilareal.online/newsletter").replace(/<link[^>]*fonts\.googleapis[^>]*>/gi, "").replace(/\?utm_source=newsletter(?=["'])/g, "").replace(/Recebe este email porque[\s\S]*?Sair da lista<\/a>/, "Edição enviada por email aos leitores do Vila Real Online.").replace(/<\/head>/i, LETRA_EDICAO + "</head>"))}" style="width:100%;min-height:1400px;border:1px solid var(--linha);border-radius:var(--r-md);background:#fff"></iframe></section>${caixaNewsletter("Quer a próxima?", "edicao", "", false)}${outras.length ? `<section class="sec"><h2 class="h2">Outras edições</h2><div class="mt6">${outras.map((x) => `<a class="list-row" href="/newsletter/${escHtml(x.data)}"><span class="grow"><span class="b17">${escHtml(x.titulo)}<span class="sr">. </span></span><span class="s15 sub">${escHtml(dataComAno(x.data))}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>` : ""}`;
     return pagina({
       title: s.titulo,
       path: `/newsletter/${s.data}`,
@@ -91,21 +92,18 @@ main>.wrap{max-width:none;padding:0}main>.wrap>*,main>.wrap:not(.wide)>*{max-wid
 @media(min-width:900px){.nx{padding:88px 24px}.nx-c{padding:88px 24px}.nx-m header{padding:18px 40px}.nx-t{padding:40px}.nx-e{grid-template-columns:62px minmax(0,1fr)}.nx-n{font-size:40px}.nx-t h3{font-size:25px}}`;
 
 function paginaObrigado(k2) {
-  let e = encodeURIComponent(
-    "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. É grátis: https://vilareal.online/newsletter?utm_source=whatsapp&utm_medium=social&utm_campaign=obrigado",
-  );
   return pagina({
     title: "Obrigado",
     path: "/obrigado",
     noindex: true,
-    body: `<section class="sec t stack" style="gap:14px"><div class="folha" aria-hidden="true" style="border:1px solid var(--linha)"><div class="d">quinta-feira</div><div class="n">✓</div><div class="m">no seu email</div></div>\n<h1 class="h1">Falta só um passo</h1><p>Enviámos-lhe um email${k2 ? " de confirmação, que costuma chegar em menos de um minuto" : " (pode demorar algumas horas a chegar)"}. Abra-o agora e carregue em «Confirmar subscrição»: só depois disso começa a receber o Vila Real Online às quintas-feiras.</p><p class="s15 sub">Se não o encontrar, veja a pasta de promoções ou de spam. Se já tinha confirmado antes, não precisa de fazer nada.</p>\n<p>Conhece alguém em Vila Real que ia gostar?</p><a class="btn o" href="https://wa.me/?text=${e}" rel="noopener" target="_blank">${icone("message-circle", 20)}Partilhar no WhatsApp</a><p><a href="/">Voltar ao início</a></p></section>`,
+    body: `<section class="sec t stack" style="gap:14px"><div class="folha" aria-hidden="true" style="border:1px solid var(--linha)"><div class="d">quinta-feira</div><div class="n">✓</div><div class="m">no seu email</div></div>\n<h1 class="h1">Falta confirmar o seu email</h1><p>Enviámos-lhe um email com o assunto <strong>«Confirme a sua subscrição do Vila Real Online»</strong>${k2 ? ", que costuma chegar em menos de um minuto" : " (pode demorar algumas horas a chegar)"}. Abra-o e carregue em «Confirmar subscrição».</p><p>Só depois disso começa a receber a newsletter às quintas.</p><p class="s15 sub">Não o encontra? Procure por «Vila Real Online» nas promoções ou no spam. Se já tinha confirmado antes, não precisa de fazer nada.</p></section>`,
   });
 }
 
 // Caixa curta para o meio das páginas. A promessa é sempre a da newsletter que existe (29 dez 2026): antes prometia
 // avisos de bilhetes, de cortes e do programa de Natal, que a edição não traz.
 function nlForm(titulo, id, src, ultima = true) {
-  return `<div class="nf-c"><p class="nf-t">${escHtml(titulo)}</p><p>Todas as quintas escolhemos o que vale a pena fazer em Vila Real, com hora, sítio e preço${ultima ? '. <a href="/newsletter/ultima">Leia a última edição</a>' : ", e contamos uma história da terra"}.</p>${formNewsletter(id, src)}</div>`;
+  return `<div class="nf-c"><div><p class="nf-t">${escHtml(titulo)}</p><p>Todas as quintas escolhemos o que vale a pena fazer em Vila Real, com hora, sítio e preço${ultima ? '. <a href="/newsletter/ultima">Leia a última edição</a>' : ", e contamos uma história da terra"}.</p></div>${formNewsletter(id, src)}</div>`;
 }
 
 // UTM da visita: vem dos campos que o app.js acrescenta ao formulário. Se o navegador bloquear o sessionStorage
