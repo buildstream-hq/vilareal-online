@@ -109,7 +109,7 @@ var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;c
 .nf.t .inp,.nf.t .btn{height:56px;border-radius:8px;font-size:17px}.nf.t .inp{border:0;background:#fff;padding:0 18px}.nf.t .btn{background:#b24a2d}.nf.t .btn:hover{background:#96391f}
 .nf.t .nf-s{grid-row:5;color:rgba(255,255,255,.82);font-size:14px}.nf.t .nf-s a{color:#fff}.nf.t .msg{grid-row:4}.nf.t .msg.err{color:#ffc9b8}
 @media(min-width:900px){.hr{align-items:center;min-height:min(820px,92svh)}.hr img{object-position:50% 40%}
-.hr::after{background:linear-gradient(180deg,rgba(16,24,33,.55) 0,rgba(16,24,33,0) 20%),linear-gradient(90deg,rgba(16,24,33,.86) 0,rgba(16,24,33,.66) 32%,rgba(16,24,33,0) 58%)}
+.hr::after{background:linear-gradient(180deg,rgba(16,24,33,.55) 0,rgba(16,24,33,0) 20%),linear-gradient(90deg,rgba(16,24,33,.88) 0,rgba(16,24,33,.74) 36%,rgba(16,24,33,0) 60%)}
 .hr-t{max-width:1120px;margin:0 auto;padding:64px 24px 0}.hr-t>*{max-width:560px}.hr-t>p{font-size:20px;max-width:26em}
 }
 `;
