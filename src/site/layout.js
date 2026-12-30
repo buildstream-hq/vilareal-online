@@ -109,7 +109,7 @@ var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;c
 .hr{position:relative;display:flex;align-items:flex-end;min-height:min(780px,100svh);background:#1a2530;color:#fff;overflow:hidden}
 .hr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .hr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,24,33,.5) 0,rgba(16,24,33,0) 18%,rgba(16,24,33,0) 34%)}
-.hr-t::before{content:"";position:absolute;z-index:-1;inset:-110px 0 0;background:linear-gradient(180deg,rgba(16,24,33,0) 0,rgba(16,24,33,.72) 110px,rgba(16,24,33,.86) 220px,rgba(16,24,33,.95) 100%)}
+.hr-t::before{content:"";position:absolute;z-index:-1;inset:-64px 0 0;background:linear-gradient(180deg,rgba(16,24,33,0) 0,rgba(16,24,33,.5) 64px,rgba(16,24,33,.66) 190px,rgba(16,24,33,.92) 100%)}
 @media(max-width:899px) and (min-aspect-ratio:1/1){.hr img{object-position:60% 45%}}
 .hr-c{position:absolute;z-index:1;right:12px;bottom:6px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.86);text-shadow:0 0 6px rgba(16,24,33,.9)}.hr-c a{color:inherit}
 .hr-t{position:relative;z-index:1;width:100%;padding:76px 20px 40px}
