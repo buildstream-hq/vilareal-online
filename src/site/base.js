@@ -26,7 +26,7 @@ var rndTok = () =>
   [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 var TEXTO_CONSENTIMENTO =
-  "Aceito receber emails do Vila Real Online (agenda, avisos e novidades). Posso sair quando quiser.";
+  "Ao carregar em «Quero receber», aceita receber os nossos emails. O primeiro é para confirmar. Sai com um clique.";
 
 var escHtml = (e) =>
   String(e ?? "").replace(

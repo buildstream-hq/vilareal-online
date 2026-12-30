@@ -78,11 +78,11 @@ const META = {
     "O essencial para as primeiras semanas em Vila Real: alojamento, transportes, saúde, Finanças e documentos para estudantes da UTAD.",
   ],
   "/natal": [
-    "Bila Natal 2026 em Vila Real: o programa completo, dia a dia",
+    "Bila Natal 2026 em Vila Real: o programa, dia a dia",
     "O programa do Bila Natal 2026 em Vila Real, dia a dia: iluminação, presépios, Mercado de Natal, Parada do Pai Natal e Passagem de Ano, com fonte oficial. Receba as mudanças por email.",
   ],
   "/newsletter": [
-    "Newsletter de Vila Real: o fim de semana no seu email",
+    "Newsletter de Vila Real: todas as quintas, grátis, no seu email",
     "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
   ],
 };

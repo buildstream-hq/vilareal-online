@@ -167,12 +167,20 @@ var SITE_IDX = [
     "/newsletter",
     "mail",
     "Newsletter",
-    "O fim de semana no seu email, às quintas",
+    "O que vale a pena fazer em Vila Real, às quintas, no seu email",
     "newsletter email subscrever receber",
   ],
+  [
+    "/perguntas-frequentes",
+    "info",
+    "Perguntas frequentes",
+    "Sobre a newsletter e o site",
+    "perguntas frequentes duvidas ajuda faq cancelar",
+  ],
+  ["/sobre", "users", "Sobre e contacto", "Quem faz o Vila Real Online", "sobre quem contacto email responsavel"],
 ];
 
-var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Táxis"];
+var SUGEST = ["Farmácia", "Hospital", "Autocarros", "Loja do Cidadão", "Concertos", "Restaurantes"];
 
 var rowLink = (href, ic, titulo, sub, tel = "", nome = "") => {
   let ext = /^https?:/.test(href);
@@ -194,7 +202,7 @@ async function pesquisa_v1(env, url, cx) {
       [ev, ng, ct, fs] = await Promise.all([
         dbTodas(
           env,
-          `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, hora LIMIT 600`,
+          `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 600`,
           hoje,
           somarDias(hoje, 730),
         ),
@@ -250,6 +258,15 @@ async function pesquisa_v1(env, url, cx) {
         top + si.map(([h, i, t, s]) => rowLink(h, i, t, s)).join(""),
       ) +
       grupo(
+        "calendar-days",
+        "Agenda",
+        es.length,
+        es
+          .slice(0, 15)
+          .map((x2) => cartaoEvento(x2))
+          .join("") + (es.length > 15 ? '<a class="more" href="/agenda">Ver a agenda completa</a>' : ""),
+      ) +
+      grupo(
         "phone",
         "Contactos",
         cs.length,
@@ -265,15 +282,6 @@ async function pesquisa_v1(env, url, cx) {
             ),
           )
           .join(""),
-      ) +
-      grupo(
-        "calendar-days",
-        "Agenda",
-        es.length,
-        es
-          .slice(0, 15)
-          .map((x2) => cartaoEvento(x2))
-          .join("") + (es.length > 15 ? '<a class="more" href="/agenda">Ver a agenda completa</a>' : ""),
       ) +
       grupo(
         "store",

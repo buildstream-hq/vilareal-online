@@ -70,7 +70,7 @@ async function paginaAgenda(env, url, a = "") {
     p = `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2`,
     m = [s, r];
   // Lê todas as categorias para contar quantos eventos tem cada uma; o filtro da categoria é feito a seguir (10 dez 2026).
-  p += " ORDER BY inicio, hora LIMIT 400";
+  p += " ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 400";
   let f = await dbTodas(env, p, ...m);
   // No fim de semana, uma exposição aberta só de segunda a sexta em horário de expediente não conta;
   // conta se abrir no sábado ou no domingo, ou se na sexta estiver aberta depois das 18h00.
@@ -110,7 +110,7 @@ async function paginaAgenda(env, url, a = "") {
       {
         g: d,
       },
-    )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda">Todas as datas</a>' : ""}</div>
+    )}"${i === "fds" ? ' aria-current="true"' : ""}>Fim de semana</a>${i ? '<a class="chip" href="/agenda' + j({ g: d }) + '">Todas as datas</a>' : ""}</div>
 <form method="get" action="${L}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:14px">${d ? '<input type="hidden" name="gratis" value="1">' : ""}
 <div class="f grow" style="min-width:210px"><label for="agenda-categoria">Categoria</label><select class="inp" id="agenda-categoria" name="categoria" data-autosubmit><option value="">Todas as categorias</option>${CATEGORIAS_EVENTOS.map(($) => `<option value="${slugify($)}"${$ === c ? " selected" : NC[$] ? "" : " disabled"}>${$} (${NC[$] || 0})</option>`).join("")}</select></div>
 <a class="chip" style="height:48px" href="${L}${j({
@@ -131,7 +131,7 @@ ${
           ).join("")}</section>${i === "fds" ? (ix || (O.length < 2 && Object.keys(b).length < 2) ? "" : fdsNl()) : midNlSec((MIDN += O.length), f.length)}`;
         })
         .join("")
-    : '<section class="sec"><p class="empty">Ainda não há eventos publicados para estas datas. Experimente <a href="/agenda">todas as datas</a> ou receba a agenda à quinta-feira.</p></section>'
+    : `<section class="sec"><p class="empty">${c || d ? `Não há eventos${d ? " grátis" : ""}${c ? ` na categoria ${escHtml(c)}` : ""} nestas datas. <a href="${L}">Tirar os filtros</a> ou ver <a href="/agenda">a agenda completa</a>.` : 'Ainda não há eventos publicados para estas datas. Experimente <a href="/agenda">todas as datas</a>.'}</p></section>`
 }
 ${tambemADecorrer(LG)}
 <section class="sec"><p class="s15" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${icone("calendar-plus", 20)} <a href="webcal://vilareal.online/agenda.ics">Subscrever a agenda no seu calendário</a> <span class="sub">(atualiza-se sozinha)</span></p></section>\n<section class="sec"><p class="s15 sub">Falta aqui um evento? <a href="mailto:${EMAIL_CONTACTO}?subject=${encodeURIComponent("Evento para a agenda")}">Envie-nos por email.</a></p></section>
@@ -162,7 +162,7 @@ async function paginaEvento(env, o) {
     [t, s] = fds ? fimDeSemana(ref) : [ref, somarDias(ref, (7 - dw) % 7)],
     r = await dbTodas(
       env,
-      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio BETWEEN ?2 AND ?3 ORDER BY inicio, hora LIMIT 3`,
+      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio BETWEEN ?2 AND ?3 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 3`,
       a.id,
       t,
       s,
@@ -323,12 +323,12 @@ async function natal(env) {
     de = hoje > "2026-12-01" ? hoje : "2026-12-01";
   var prog = await dbTodas(
     env,
-    "SELECT * FROM eventos WHERE publicado=1 AND verificado=1 AND exemplo=0 AND programa='bila-natal-2026' AND COALESCE(fim,inicio)>=?1 ORDER BY inicio, hora LIMIT 100",
+    "SELECT * FROM eventos WHERE publicado=1 AND verificado=1 AND exemplo=0 AND programa='bila-natal-2026' AND COALESCE(fim,inicio)>=?1 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 100",
     hoje,
   );
   var ev = await dbTodas(
     env,
-    "SELECT * FROM eventos WHERE publicado=1 AND verificado=1 AND exemplo=0 AND COALESCE(programa,'')<>'bila-natal-2026' AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, hora LIMIT 200",
+    "SELECT * FROM eventos WHERE publicado=1 AND verificado=1 AND exemplo=0 AND COALESCE(programa,'')<>'bila-natal-2026' AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 200",
     de,
     somarDias(de, 10),
   );
@@ -483,7 +483,7 @@ function cartaoEvento(e, op) {
 async function semanaEv(env, o) {
   return dbTodas(
     env,
-    `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, hora LIMIT 100`,
+    `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND COALESCE(fim,inicio)>=?1 AND inicio<=?2 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 100`,
     o,
     somarDias(o, 7),
   );
@@ -553,7 +553,7 @@ async function proximosCat(env, a) {
   var hj = dataLisboa(),
     r = await dbTodas(
       env,
-      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio>=?2 AND categoria=?3 ORDER BY inicio, hora LIMIT 3`,
+      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio>=?2 AND categoria=?3 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 3`,
       a.id,
       hj,
       a.categoria || "",
@@ -561,7 +561,7 @@ async function proximosCat(env, a) {
   if (r.length < 3) {
     var m = await dbTodas(
       env,
-      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio>=?2 ORDER BY inicio, hora LIMIT 8`,
+      `SELECT * FROM eventos WHERE ${filtroPublicado("eventos")} AND id<>?1 AND inicio>=?2 ORDER BY inicio, COALESCE(NULLIF(hora,''),'99') LIMIT 8`,
       a.id,
       hj,
     );
@@ -570,6 +570,7 @@ async function proximosCat(env, a) {
       if (!r.some((z) => z.id === x.id) && !evLongo(x)) r.push(x);
     }
   }
+  r.sort((x, y) => (x.inicio + (x.hora || "99")).localeCompare(y.inicio + (y.hora || "99")));
   return r;
 }
 
@@ -648,6 +649,9 @@ function nomeFonte(su, nome) {
 function OaEv_v1(a) {
   var o = a.verificado_em || (a.verificado ? a.criado_em : ""),
     su = safeUrl(a.fonte_url);
+  // O Teatro apaga as páginas dos espetáculos que já passaram: fica o nome da fonte, sem uma ligação partida.
+  if (su && (a.fim || a.inicio) < dataLisboa() && /(^|\.)teatrodevilareal\.com$/.test(hostOf(su)))
+    return `<div class="fonte-box"><span><strong>Fonte:</strong> ${escHtml(nomeFonte(su, a.fonte_nome))}</span>${o ? `<span class="sub">Confirmado a ${escHtml(dataComAno(o))}</span>` : ""}</div>`;
   if (!su) return caixaFonte(a.fonte_url, o);
   return (
     '<div class="fonte-box"><span><strong>Fonte:</strong> <a href="' +

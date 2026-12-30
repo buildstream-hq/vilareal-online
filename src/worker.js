@@ -105,6 +105,7 @@ var site = {
       n2.pathname = t.replace(/\/{2,}/g, "/").replace(/(.)\/$/, "$1");
       return Response.redirect(n2.toString(), 301);
     }
+    if (req.method === "GET" && /^\/[a-z-]*[A-Z][A-Za-z-]*$/.test(t)) return Response.redirect(SITE + t.toLowerCase() + a.search, 301);
     try {
       if (t === "/admin" || t.startsWith("/admin/")) return await rotasAdmin(req, env, a);
       // Quartos retirados a 10 dez 2026: as ligações antigas vão para o alojamento no guia.

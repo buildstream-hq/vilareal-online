@@ -56,7 +56,7 @@ async function paginaUtil(env, o = "") {
         `SELECT * FROM avisos WHERE ${filtroPublicado("avisos")} AND (fim IS NULL OR fim>=?1) ORDER BY (tipo='agua') DESC, inicio LIMIT 20`,
         a,
       ),
-      p = `<section class="sec t"><h1 class="h1">Guia útil</h1><p class="lead">O essencial do dia a dia em Vila Real, sempre atualizado.</p>${await caixaFarmacia(env, escalaData())}</section>
+      p = `<section class="sec t"><h1 class="h1">Guia útil</h1><p class="lead">O essencial do dia a dia em Vila Real.</p>${await caixaFarmacia(env, escalaData())}</section>
 <section class="sec" style="padding-top:16px">${SOS_HTML}</section>\n<section class="sec"><h2 class="h2">Serviços e contactos</h2><div class="mt6">${GUIA_SECCOES.map(([m, f, b, L]) => `<a class="list-row" href="${m}"><span class="ibox v lg">${icone(f)}</span><span class="grow"><span class="b17">${b}<span class="sr">. </span></span><span class="s15 sub">${L}</span></span>${icone("chevron-right", 20, "chev")}</a>`).join("")}</div></section>
 ${avisosHome(d)}
 ${caixaNewsletter(void 0, "util")}`;
