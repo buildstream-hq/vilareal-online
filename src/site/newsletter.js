@@ -53,7 +53,7 @@ async function paginaNewsletter(env, o = "") {
 }
 
 function formAnuncios(id, f) {
-  return `<form class="nf t" method="post" action="/subscrever?f=newsletter-${f}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="O seu email"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nf-s">Ao carregar, aceita receber os nossos emails. Sai quando quiser, com um clique. <a href="/privacidade">Política de privacidade</a></p></form>`;
+  return `<form class="nf t" method="post" action="/subscrever?f=newsletter-${f}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="O seu email"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" role="status"></p><p class="nf-s">Ao carregar, aceita receber os nossos emails. Sai com um clique. <a href="/privacidade">Privacidade</a></p></form>`;
 }
 
 // A edição sai à quinta de manhã; à própria quinta já se anuncia a seguinte.

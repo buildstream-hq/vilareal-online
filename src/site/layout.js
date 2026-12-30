@@ -88,7 +88,7 @@ var tagPreco = (e) =>
 // aprovada em /newsletter a 28 dez 2026; o texto guardado em consent_text é o mesmo.
 // O botão tem de ser filho direto do formulário: o app.js põe a verificação antirrobô imediatamente antes dele.
 function formNewsletter(id, origem, tipo = "") {
-  return `<form class="nf${tipo ? " t" : ""}" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="${tipo ? "O seu email" : "nome@exemplo.pt"}" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">${tipo ? "Ao carregar, aceita receber os nossos emails. Sai quando quiser, com um clique." : "Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique."} <a href="/privacidade">Política de privacidade</a></p></form>`;
+  return `<form class="nf${tipo ? " t" : ""}" method="post" action="/subscrever?f=${encodeURIComponent(origem)}" data-sub><label for="${id}-email">O seu email</label><input class="inp" id="${id}-email" type="email" name="email" required autocomplete="email" placeholder="${tipo ? "O seu email" : "nome@exemplo.pt"}" aria-describedby="${id}-msg ${id}-nota"><input class="hp" type="text" name="website" aria-label="Deixe em branco" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="consent" value="1"><button class="btn" type="submit">Quero receber</button><p class="msg" id="${id}-msg" role="status"></p><p class="nf-s" id="${id}-nota">${tipo ? "Ao carregar, aceita receber os nossos emails. Sai com um clique." : "Grátis. Ao carregar em «Quero receber», aceita receber emails do Vila Real Online (agenda, avisos e novidades). Pode sair quando quiser, com um clique."} <a href="/privacidade">${tipo ? "Privacidade" : "Política de privacidade"}</a></p></form>`;
 }
 
 // O topo com fotografia (30 dez 2026). Fotografia: Casa de Mateus, de Steve Sharp, Unsplash (licença livre):
@@ -110,7 +110,7 @@ var CSS_TOPO = `.top{position:absolute;left:0;right:0;background:none;border:0;c
 .nf.t .nf-s{grid-row:5;color:rgba(255,255,255,.82);font-size:14px}.nf.t .nf-s a{color:#fff}.nf.t .msg{grid-row:4}.nf.t .msg.err{color:#ffc9b8}
 @media(min-width:900px){.hr{align-items:center;min-height:min(820px,92svh)}.hr img{object-position:50% 40%}
 .hr::after{background:linear-gradient(180deg,rgba(16,24,33,.55) 0,rgba(16,24,33,0) 20%),linear-gradient(90deg,rgba(16,24,33,.88) 0,rgba(16,24,33,.74) 36%,rgba(16,24,33,0) 60%)}
-.hr-t{max-width:1120px;margin:0 auto;padding:64px 24px 0}.hr-t>*{max-width:560px}.hr-t>p{font-size:20px;max-width:26em}
+.nf.t{position:relative}.nf.t::before{content:"";grid-column:1/-1;grid-row:2;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(10,16,24,.28)}.nf.t .inp{position:relative;height:64px;background:none}.nf.t .btn{position:relative;height:52px;min-height:52px;align-self:center;margin-right:6px}.hr-t{max-width:1120px;margin:0 auto;padding:64px 24px 0}.hr-t>*{max-width:560px}.hr-t>p{font-size:20px;max-width:26em}
 }
 `;
 
