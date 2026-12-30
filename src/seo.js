@@ -373,6 +373,7 @@ function ttlFor(p) {
     p.startsWith("/pesquisa") ||
     p.startsWith("/confirmar") ||
     p === "/perfil" ||
+    p === "/sair" ||
     p.startsWith("/assets/") ||
     p === "/e" ||
     p === "/csp-report" ||
@@ -553,7 +554,7 @@ async function edge(req, env, ctx) {
     req.method === "GET" &&
     !url.hostname.startsWith("www.") &&
     querMd(req) &&
-    !/^\/(admin|assets\/|e$|csp-report|corrigir|confirmar|perfil|subscrever|resend-webhook)|\.(xml|txt|ics|json|png|svg|webmanifest|ico)$/.test(
+    !/^\/(admin|assets\/|e$|csp-report|corrigir|confirmar|perfil|sair|subscrever|resend-webhook)|\.(xml|txt|ics|json|png|svg|webmanifest|ico)$/.test(
       p,
     );
   const ttl = req.method === "GET" && !url.hostname.startsWith("www.") ? ttlFor(p) : 0;

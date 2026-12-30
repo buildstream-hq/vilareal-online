@@ -16,7 +16,7 @@ import {
   slugify,
 } from "./base.js";
 import { LIGACAO_PARTILHA, pagina, redes, respostaHtml, respostaJson } from "./layout.js";
-import { origem, origem2, posConfirm, proximaQuinta } from "./newsletter.js";
+import { mailConfirmacao, origem, origem2, posConfirm, proximaQuinta } from "./newsletter.js";
 
 var PERFIS = {
   residente: 1,
@@ -289,8 +289,8 @@ async function guard(env, e, a) {
   return null;
 }
 
-async function sendConfirm(env, to, tk, sj) {
-  let u2 = SITE + "/confirmar?t=" + tk,
+async function sendConfirm(env, to, tk, lembrete) {
+  let m = mailConfirmacao(SITE + "/confirmar?t=" + tk, lembrete),
     r2 = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -301,9 +301,9 @@ async function sendConfirm(env, to, tk, sj) {
         from: "Vila Real Online <newsletter@vilareal.online>",
         to: [to],
         reply_to: EMAIL_CONTACTO,
-        subject: sj || "Confirme a sua subscrição do Vila Real Online",
-        text: `Olá!\n\nPara receber o Vila Real Online todas as quintas-feiras, confirme a subscrição nesta ligação:\n${u2}\n\nSe não pediu esta subscrição, ignore este email: não volta a receber nada.\n\nVila Real Online · vilareal.online`,
-        html: `<div style="background:#faf6f0;padding:24px;font-family:Lora,Georgia,Times New Roman,serif;color:#1c232b"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e6ddd0;border-radius:6px;overflow:hidden"><div style="padding:16px 20px;border-bottom:1px solid #e6ddd0"><img src="https://vilareal.online/assets/icon-180.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px;border:0"><span style="vertical-align:middle;font-family:Playfair Display,Georgia,Times New Roman,serif;font-size:20px;font-weight:bold;color:#1f2d3d">Vila Real Online</span></div><div style="padding:24px 20px;font-size:16px;line-height:1.55"><p style="margin:0 0 12px">Olá!</p><p style="margin:0 0 18px">Para receber o Vila Real Online todas as quintas-feiras, confirme a sua subscrição:</p><p style="margin:0 0 18px"><a href="${u2}" style="display:inline-block;background:#b24a2d;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">Confirmar subscrição</a></p><p style="margin:0;font-size:14px;color:#5a626a">Se não pediu esta subscrição, ignore este email: não volta a receber nada.</p></div></div></div>`,
+        subject: m.assunto,
+        text: m.text,
+        html: m.html,
       }),
     });
   if (!r2.ok) console.error("resend", r2.status, (await r2.text()).slice(0, 300));
@@ -347,7 +347,7 @@ async function confPost(e, env, cx) {
       path: "/confirmar",
       noindex: true,
       body: ok
-        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A próxima edição sai na ' + escHtml(proximaQuinta()) + ', às 8h da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
+        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A próxima edição sai na ' + escHtml(proximaQuinta()) + ', às 8h da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Acabámos de lhe enviar um email de boas-vindas, de newsletter@vilareal.online. Se não o vir, procure nas promoções ou no spam, e guarde o endereço nos contactos.</p><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
         : '<section class="sec t stack"><h1 class="h1">Esta ligação já não é válida</h1><p>Pode já ter sido usada ou ter expirado. Se ainda não recebe a newsletter, subscreva de novo.</p><a class="btn" href="/newsletter">Subscrever</a></section>',
     }),
     ok ? 200 : 400,
