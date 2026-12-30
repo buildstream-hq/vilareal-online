@@ -15,7 +15,7 @@ import {
   safeUrl,
   slugify,
 } from "./base.js";
-import { LIGACAO_PARTILHA, pagina, respostaHtml, respostaJson } from "./layout.js";
+import { LIGACAO_PARTILHA, pagina, redes, respostaHtml, respostaJson } from "./layout.js";
 import { origem, origem2, posConfirm } from "./newsletter.js";
 
 var PERFIS = {
@@ -322,7 +322,7 @@ async function confPost(e, env, cx) {
       path: "/confirmar",
       noindex: true,
       body: ok
-        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A newsletter chega todas as quintas, às oito da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p></section>'
+        ? '<section class="sec t stack"><h1 class="h1">Está dentro!</h1><p>A subscrição está confirmada. A newsletter chega todas as quintas, às oito da manhã.</p><a class="btn" href="/newsletter/ultima">Ler a última edição</a><p>Conhece alguém em Vila Real que ia gostar? <a href="' + LIGACAO_PARTILHA + '" rel="noopener" target="_blank">Envie-lhe a newsletter por WhatsApp</a>.</p><p>Até quinta, também estamos nas redes:</p>' + redes() + '</section>'
         : '<section class="sec t stack"><h1 class="h1">Esta ligação já não é válida</h1><p>Pode já ter sido usada ou ter expirado. Se ainda não recebe a newsletter, subscreva de novo.</p><a class="btn" href="/newsletter">Subscrever</a></section>',
     }),
     ok ? 200 : 400,

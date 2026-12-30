@@ -8,7 +8,8 @@ import { caixaNewsletter, largo } from "./site/layout.js";
 const SITE = "https://vilareal.online";
 const BRAND = "Vila Real Online";
 const INDEXNOW_KEY = "7c1e4b9a2f6d48e3a05b9c8d1e2f3a4b";
-const FB = "https://www.facebook.com/profile.php?id=61596562753805";
+const FB = "https://www.facebook.com/vilarealonline.newsletter";
+const IG = "https://www.instagram.com/vilareal.online/";
 
 // Títulos e descrições por página (só afirmações que o conteúdo da página cumpre)
 const META = {
@@ -115,7 +116,7 @@ const ORG = {
   founder: { "@type": "Person", name: "Mário Martins" },
   email: "contacto@vilareal.online",
   logo: SITE + "/assets/icon-180.png",
-  sameAs: [FB],
+  sameAs: [IG, FB],
   areaServed: {
     "@type": "City",
     name: "Vila Real",
@@ -1379,7 +1380,7 @@ async function agendaIcs(env) {
 const MANIFEST = JSON.stringify({
   name: "Vila Real Online",
   short_name: "Vila Real",
-  description: "Agenda, farmácia de serviço e guia útil de Vila Real.",
+  description: "Todas as quintas, o que vale a pena fazer em Vila Real. Grátis, no seu email.",
   lang: "pt-PT",
   start_url: "/?utm_source=app",
   scope: "/",
@@ -1535,9 +1536,9 @@ const FAQ_ITENS = [
   ],
   [
     "Como falo convosco?",
-    'Por email, para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a> (sugestões, correções, eventos ou parcerias), ou pela nossa <a href="__FB__" rel="noopener" target="_blank">página no Facebook</a>.',
+    'Por email, para <a href="mailto:contacto@vilareal.online">contacto@vilareal.online</a> (sugestões, correções, eventos ou parcerias), ou pelas nossas páginas no <a href="__IG__" rel="noopener" target="_blank">Instagram</a> e no <a href="__FB__" rel="noopener" target="_blank">Facebook</a>.',
   ],
-].map(([q, a]) => [q, a.replace("__FB__", FB)]);
+].map(([q, a]) => [q, a.replace("__FB__", FB).replace("__IG__", IG)]);
 const FAQ_LD = {
   "@context": "https://schema.org",
   "@type": "FAQPage",

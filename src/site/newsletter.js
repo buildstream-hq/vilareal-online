@@ -16,11 +16,17 @@ import {
 import { EDICAO_EXEMPLO } from "./edicao-exemplo.js";
 import { sendConfirm } from "./formularios.js";
 import { icone } from "./icones.js";
-import { CSS_TOPO, caixaNewsletter, formNewsletter, pagina, topoFoto } from "./layout.js";
+import { CSS_TOPO, caixaNewsletter, formNewsletter, pagina, redes, topoFoto } from "./layout.js";
 
 // O site não carrega letras de fora: a edição usa a Playfair do próprio site. As ligações abrem na página, não dentro da moldura.
 var LETRA_EDICAO =
   '<base target="_top"><style>@font-face{font-family:"Playfair Display";font-weight:700;src:url(/assets/playfair-700.woff2) format("woff2")}</style>';
+
+// Ao partilhar uma edição, aparece a ilustração dela.
+var imagemEdicao = (h) => {
+  let m = /\ssrc="(?:https:\/\/vilareal\.online)?(\/assets\/edicoes\/[\w-]+\.(?:jpe?g|png|webp))"/i.exec(String(h || ""));
+  return m ? SITE + m[1] : "";
+};
 
 async function paginaNewsletter(env, o = "") {
   if (o) {
@@ -32,6 +38,7 @@ async function paginaNewsletter(env, o = "") {
     return pagina({
       title: s.titulo,
       path: `/newsletter/${s.data}`,
+      og: { type: "article", image: imagemEdicao(s.html) },
       body: r,
     });
   }
@@ -42,7 +49,7 @@ async function paginaNewsletter(env, o = "") {
     t = `${topoFoto("As nossas escolhas para a semana: o que é, a que horas, quanto custa e se dá para levar os miúdos. Por email, grátis.", formAnuncios("nl", "topo"))}
 <div class="nx"><section class="nx-b"><h2>Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}. A próxima sai na ${escHtml(proximaQuinta())}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t"><div class="nx-w" aria-hidden="true"><span>V<i>.</i></span><div><b>Vila Real Online</b><small>${escHtml(dataLonga(ex.data))}</small></div></div><hr>${ex.html}</div></article></section></div>
 <section class="nx-c"><div><h2>Quer a próxima?</h2><p>Quinta-feira, às oito, no seu email.</p>${formAnuncios("nl-fim", "fim")}</div></section>
-<footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/sobre">Sobre e contacto</a></p></footer>`;
+<footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/sobre">Sobre e contacto</a></p>${redes()}</footer>`;
   return pagina({
     title: "Newsletter",
     desc: "Todas as quintas, o que vale a pena fazer em Vila Real, com hora, sítio e preço. Grátis, no seu email.",
@@ -88,7 +95,7 @@ main>.wrap{max-width:none;padding:0}main>.wrap>*,main>.wrap:not(.wide)>*{max-wid
 .nx-f{background:#16212d;color:#b9c2cc;padding:28px 20px 36px;font-size:15px}.nx-f>*{max-width:560px;margin-left:auto;margin-right:auto}.nx-f a{color:#fff}
 .nx-f summary{padding:10px 0;cursor:pointer}
 .nx-f ul{margin:0 0 8px;padding:0;list-style:none}.nx-f li{padding:8px 0}.nx-f li span{display:block;font-size:14px}
-.nx-f p{display:flex;flex-wrap:wrap;gap:0 20px}.nx-f p a{display:flex;align-items:center;min-height:44px}
+.nx-f .redes{margin-top:4px;border-top:1px solid rgba(255,255,255,.14);padding-top:8px}.nx-f p{display:flex;flex-wrap:wrap;gap:0 20px}.nx-f p a{display:flex;align-items:center;min-height:44px}
 @media(min-width:900px){.nx{padding:88px 24px}.nx-c{padding:88px 24px}.nx-m header{padding:18px 40px}.nx-t{padding:40px}.nx-e{grid-template-columns:62px minmax(0,1fr)}.nx-n{font-size:40px}.nx-t h3{font-size:25px}}`;
 
 function paginaObrigado(k2) {

@@ -455,7 +455,13 @@ function fmtTel(t) {
   return /^\d{9}$/.test(t) ? t.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : t;
 }
 
+// As páginas do Vila Real Online nas redes (30 dez 2026).
+var INSTAGRAM = "https://www.instagram.com/vilareal.online/",
+  FACEBOOK = "https://www.facebook.com/vilarealonline.newsletter";
+
 export {
+  FACEBOOK,
+  INSTAGRAM,
   CATEGORIAS_EVENTOS,
   CATEGORIAS_NEGOCIOS,
   DIAS_CURTOS,
