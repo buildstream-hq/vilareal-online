@@ -128,6 +128,13 @@ var SITE_IDX = [
     "fim semana sabado domingo agenda eventos",
   ],
   [
+    "/agenda/teatro-de-vila-real",
+    "calendar-days",
+    "Teatro de Vila Real",
+    "Programação, bilhetes e bilheteira",
+    "teatro municipal programacao espetaculos bilhetes bilheteira auditorio",
+  ],
+  [
     "/agenda",
     "calendar-days",
     "Agenda completa",

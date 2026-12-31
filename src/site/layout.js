@@ -243,7 +243,7 @@ var pagina404 = () =>
 
 function largo(p) {
   p = String(p || "").split("?")[0];
-  return /^\/(agenda(\/(hoje|amanha|fim-de-semana|categoria\/[a-z0-9-]+))?|negocios(\/categoria\/[a-z0-9-]+)?|natal|pesquisa|util\/contactos)$/.test(
+  return /^\/(agenda(\/(hoje|amanha|fim-de-semana|teatro-de-vila-real|categoria\/[a-z0-9-]+))?|negocios(\/categoria\/[a-z0-9-]+)?|natal|pesquisa|util\/contactos)$/.test(
     p,
   );
 }

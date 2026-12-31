@@ -35,6 +35,10 @@ const META = {
     "O que fazer em Vila Real este fim de semana",
     "A agenda do fim de semana em Vila Real: concertos, teatro, cinema, feiras e atividades para famílias, com hora, local e preço.",
   ],
+  "/agenda/teatro-de-vila-real": [
+    "Teatro de Vila Real: programação, horas e preços",
+    "A programação do Teatro Municipal de Vila Real: concertos, teatro, cinema e espetáculos para famílias, com data, hora, preço, bilhetes e bilheteira.",
+  ],
   "/util": [
     "Guia útil de Vila Real: farmácias, saúde, autocarros e contactos",
     "Farmácia de serviço, Hospital de São Pedro, autocarros urbanos, Loja do Cidadão, avisos de cortes e contactos úteis em Vila Real, com fonte oficial.",
@@ -103,6 +107,7 @@ const CRUMB = {
   hoje: "Hoje",
   amanha: "Amanhã",
   "fim-de-semana": "Fim de semana",
+  "teatro-de-vila-real": "Teatro de Vila Real",
   farmacias: "Farmácia de serviço",
   saude: "Saúde e urgências",
   autocarros: "Autocarros",
@@ -239,6 +244,7 @@ async function sitemap(env, res) {
     "/agenda",
     "/agenda/hoje",
     "/agenda/fim-de-semana",
+    "/agenda/teatro-de-vila-real",
     "/natal",
     "/util",
     "/util/farmacias",
@@ -314,7 +320,7 @@ Idioma: português de Portugal
 - [Newsletter semanal](${SITE}/newsletter): inscrição gratuita; sai à quinta-feira, às 8h
 - [Última edição](${SITE}/newsletter/ultima): as três escolhas da semana e a história
 - [Agenda](${SITE}/agenda): eventos com data, hora, local, preço e fonte
-- [Hoje](${SITE}/agenda/hoje) · [Amanhã](${SITE}/agenda/amanha) · [Fim de semana](${SITE}/agenda/fim-de-semana)
+- [Hoje](${SITE}/agenda/hoje) · [Amanhã](${SITE}/agenda/amanha) · [Fim de semana](${SITE}/agenda/fim-de-semana) · [Teatro de Vila Real](${SITE}/agenda/teatro-de-vila-real)
 - [Natal em Vila Real 2026](https://vilareal.online/natal): Mercado de Natal, Bila Natal e agenda de dezembro
 - [Farmácia de serviço hoje](${SITE}/util/farmacias): atualizada todos os dias
 - [Saúde e urgências](${SITE}/util/saude): Hospital de São Pedro, SNS 24, 112
@@ -349,6 +355,7 @@ async function pingIndexNow(env) {
     "/agenda/hoje",
     "/agenda/amanha",
     "/agenda/fim-de-semana",
+    "/agenda/teatro-de-vila-real",
     "/natal",
     "/util/farmacias",
     "/util/avisos",
