@@ -30,7 +30,31 @@ var imagemEdicao = (h) => {
   return m ? SITE + m[1] : "";
 };
 
-async function paginaNewsletter(env, o = "") {
+// Subtítulo da página por anúncio da Meta (utm_content): quem chega lê primeiro o que o anúncio prometeu.
+// O do frigorífico tem datas e deixa de aparecer depois da última. Sem anúncio conhecido, fica o de sempre.
+var SUBTITULO =
+  "As nossas escolhas para a semana: o que é, a que horas, quanto custa e se dá para levar os miúdos. Por email, grátis.";
+var SUBTITULOS_ANUNCIO = {
+  quinta: {
+    texto:
+      "Um email com as nossas escolhas: a que horas, quanto custa e se dá para levar os miúdos. Três minutos, grátis.",
+  },
+  frigorifico: {
+    texto:
+      "A «Mátria» a 22 e 23 de janeiro, a «Ornitópera» a 30. As próximas datas vão por email, à quinta. Grátis.",
+    ate: "2027-01-30",
+  },
+};
+
+// Devolve o nome do anúncio se tiver subtítulo próprio; também serve para separar a cache.
+function anuncioDe(url) {
+  let n = url.searchParams.get("utm_content") || "";
+  if (url.pathname !== "/newsletter" || !Object.hasOwn(SUBTITULOS_ANUNCIO, n)) return "";
+  let ate = SUBTITULOS_ANUNCIO[n].ate;
+  return ate && dataLisboa() > ate ? "" : n;
+}
+
+async function paginaNewsletter(env, o = "", anuncio = "") {
   if (o) {
     let s = await dbPrimeira(env, "SELECT * FROM edicoes WHERE data=?1 AND publicado=1", o);
     if (!s) return null;
@@ -51,7 +75,7 @@ async function paginaNewsletter(env, o = "") {
   // A caixa de consentimento passou a frase junto ao botão, com o mesmo texto que fica guardado em consent_text.
   let a = await dbTodas(env, "SELECT data, titulo FROM edicoes WHERE publicado=1 ORDER BY data DESC LIMIT 30"),
     ex = EDICAO_EXEMPLO,
-    t = `${topoFoto("As nossas escolhas para a semana: o que é, a que horas, quanto custa e se dá para levar os miúdos. Por email, grátis.", formAnuncios("nl", "topo"))}
+    t = `${topoFoto(anuncio ? SUBTITULOS_ANUNCIO[anuncio].texto : SUBTITULO, formAnuncios("nl", "topo"))}
 <div class="nx"><section class="nx-b"><h2>Leia uma antes de se inscrever</h2><p class="nx-s">Edição de exemplo, escrita para ${escHtml(dataComAno(ex.data))}. A próxima sai na ${escHtml(proximaQuinta())}.</p><article class="nx-m"><header><p class="nx-h"><span>De</span><b>Vila Real Online</b></p><p class="nx-h"><span>Assunto</span><strong>${escHtml(ex.assunto)}</strong></p><p class="nx-v">${escHtml(ex.previa)}</p></header><div class="nx-t"><div class="nx-w" aria-hidden="true"><span>V<i>.</i></span><div><b>Vila Real Online</b><small>${escHtml(dataLonga(ex.data))}</small></div></div><hr>${ex.html}</div></article></section></div>
 <section class="nx-c"><div><h2>Quer a próxima?</h2><p>Quinta-feira, às 8h da manhã, no seu email.</p>${formAnuncios("nl-fim", "fim")}</div></section>
 <footer class="nx-f">${a.length ? `<details><summary>Edições anteriores</summary><ul>${a.map((s) => `<li><a href="/newsletter/${escHtml(s.data)}">${escHtml(s.titulo)}</a> <span>${escHtml(dataComAno(s.data))}</span></li>`).join("")}</ul></details>` : ""}<p><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a><a href="/sobre">Sobre e contacto</a></p>${redes()}</footer>`;
@@ -95,7 +119,7 @@ main>.wrap{max-width:none;padding:0}main>.wrap>*,main>.wrap:not(.wide)>*{max-wid
 .nx-e{display:grid;grid-template-columns:44px minmax(0,1fr);margin-top:30px}.nx-n{font:700 30px/1 var(--serif);font-variant-numeric:lining-nums;color:#b24a2d}
 .nx-t .nx-k{margin:0 0 6px;font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#b24a2d}
 .nx-t h3{margin:0 0 10px;font-size:23px;line-height:1.22}
-.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
+.nx-t img{display:block;width:100%;height:auto;margin:14px 0 18px;border-radius:4px}.nx-t ul{padding:0;list-style:none}.nx-t li{margin:0 0 12px}
 .nx-t .nx-pr{margin:0;font-size:15px;line-height:1.55;color:var(--sub)}
 .nx-f{background:#16212d;color:#b9c2cc;padding:28px 20px 36px;font-size:15px}.nx-f>*{max-width:560px;margin-left:auto;margin-right:auto}.nx-f a{color:#fff}
 .nx-f summary{padding:10px 0;cursor:pointer}
@@ -657,6 +681,7 @@ export {
   nlForm,
   origem,
   origem2,
+  anuncioDe,
   paginaNewsletter,
   paginaObrigado,
   perfilGet,
